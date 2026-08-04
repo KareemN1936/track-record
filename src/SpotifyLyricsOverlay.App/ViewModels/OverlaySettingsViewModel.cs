@@ -19,6 +19,7 @@ public sealed class OverlaySettingsViewModel : INotifyPropertyChanged
     private int _visibleLyricLines;
     private int _synchronizationOffsetMilliseconds;
     private bool _isClickThroughEnabled;
+    private bool _isOverlayPositionLocked;
 
     public OverlaySettingsViewModel(AppSettings settings)
     {
@@ -35,6 +36,7 @@ public sealed class OverlaySettingsViewModel : INotifyPropertyChanged
         _visibleLyricLines = validatedSettings.VisibleLyricLines;
         _synchronizationOffsetMilliseconds = validatedSettings.SynchronizationOffsetMilliseconds;
         _isClickThroughEnabled = validatedSettings.IsClickThroughEnabled;
+        _isOverlayPositionLocked = validatedSettings.IsOverlayPositionLocked;
     }
 
     public double OverlayOpacity
@@ -101,15 +103,29 @@ public sealed class OverlaySettingsViewModel : INotifyPropertyChanged
         set => SetField(ref _synchronizationOffsetMilliseconds, Math.Clamp(value, AppSettings.MinSynchronizationOffsetMilliseconds, AppSettings.MaxSynchronizationOffsetMilliseconds));
     }
 
+    public double SynchronizationOffsetSliderValue
+    {
+        get => SynchronizationOffsetMilliseconds - AppSettings.MinSynchronizationOffsetMilliseconds;
+        set => SynchronizationOffsetMilliseconds = (int)Math.Round(value + AppSettings.MinSynchronizationOffsetMilliseconds);
+    }
+
     public bool IsClickThroughEnabled
     {
         get => _isClickThroughEnabled;
         set => SetField(ref _isClickThroughEnabled, value);
     }
 
+    public bool IsOverlayPositionLocked
+    {
+        get => _isOverlayPositionLocked;
+        set => SetField(ref _isOverlayPositionLocked, value);
+    }
+
     public string OverlayOpacityPercentage => $"{Math.Round(OverlayOpacity * 100):0}%";
 
     public string CurrentLyricFontSizeDisplay => $"{CurrentLyricFontSize:0}";
+
+    public string SynchronizationOffsetDisplay => $"{SynchronizationOffsetMilliseconds:+#;-#;0} ms";
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -126,7 +142,8 @@ public sealed class OverlaySettingsViewModel : INotifyPropertyChanged
             IsAlwaysOnTop = IsAlwaysOnTop,
             VisibleLyricLines = VisibleLyricLines,
             SynchronizationOffsetMilliseconds = SynchronizationOffsetMilliseconds,
-            IsClickThroughEnabled = IsClickThroughEnabled
+            IsClickThroughEnabled = IsClickThroughEnabled,
+            IsOverlayPositionLocked = IsOverlayPositionLocked
         };
     }
 
@@ -171,6 +188,12 @@ public sealed class OverlaySettingsViewModel : INotifyPropertyChanged
 
         field = value;
         OnPropertyChanged(propertyName);
+        if (propertyName == nameof(SynchronizationOffsetMilliseconds))
+        {
+            OnPropertyChanged(nameof(SynchronizationOffsetDisplay));
+            OnPropertyChanged(nameof(SynchronizationOffsetSliderValue));
+        }
+
         return true;
     }
 

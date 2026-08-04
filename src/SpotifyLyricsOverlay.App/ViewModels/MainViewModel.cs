@@ -79,6 +79,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     public string LyricsAvailabilityStatus => FormatLyricsStatus(_lyricsLookupService.CurrentStatus);
 
+    public string ShortcutSummary => "Ctrl+Alt+L: show or hide overlay | Ctrl+Alt+K: click-through | Ctrl+Alt+Up/Down: lyric offset";
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public void Dispose()

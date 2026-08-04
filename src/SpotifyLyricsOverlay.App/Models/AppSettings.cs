@@ -50,6 +50,8 @@ public sealed class AppSettings
 
     public bool IsClickThroughEnabled { get; set; }
 
+    public bool IsOverlayPositionLocked { get; set; }
+
     public static AppSettings CreateDefault()
     {
         return new AppSettings();
@@ -82,7 +84,8 @@ public sealed class AppSettings
             IsAlwaysOnTop = settings.IsAlwaysOnTop,
             VisibleLyricLines = Math.Clamp(settings.VisibleLyricLines, MinVisibleLyricLines, MaxVisibleLyricLines),
             SynchronizationOffsetMilliseconds = Math.Clamp(settings.SynchronizationOffsetMilliseconds, MinSynchronizationOffsetMilliseconds, MaxSynchronizationOffsetMilliseconds),
-            IsClickThroughEnabled = settings.IsClickThroughEnabled
+            IsClickThroughEnabled = settings.IsClickThroughEnabled,
+            IsOverlayPositionLocked = settings.IsOverlayPositionLocked
         };
     }
 

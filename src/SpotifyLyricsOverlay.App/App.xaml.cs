@@ -15,6 +15,8 @@ public partial class App : Application
     private SpotifyMediaSessionService? _mediaSessionService;
     private LyricsLookupService? _lyricsLookupService;
     private LyricsSynchronizationService? _lyricsSynchronizationService;
+    private GlobalHotkeyService? _globalHotkeyService;
+    private OverlaySettingsViewModel? _overlaySettings;
     private HttpClient? _lyricsHttpClient;
     private CancellationTokenSource? _startupCancellationTokenSource;
 
@@ -25,6 +27,7 @@ public partial class App : Application
         var settingsService = new JsonSettingsService();
         var appSettings = settingsService.Load();
         var overlaySettings = new OverlaySettingsViewModel(appSettings);
+        _overlaySettings = overlaySettings;
         _mediaSessionService = new SpotifyMediaSessionService(Dispatcher);
         _lyricsHttpClient = CreateLyricsHttpClient();
         var lyricsProvider = new LrcLibLyricsProvider(_lyricsHttpClient);
@@ -46,6 +49,13 @@ public partial class App : Application
         MainWindow = mainWindow;
         mainWindow.Show();
 
+        _globalHotkeyService = new GlobalHotkeyService(mainWindow);
+        _globalHotkeyService.ToggleOverlayRequested += OnToggleOverlayRequested;
+        _globalHotkeyService.ToggleClickThroughRequested += OnToggleClickThroughRequested;
+        _globalHotkeyService.IncreaseOffsetRequested += OnIncreaseOffsetRequested;
+        _globalHotkeyService.DecreaseOffsetRequested += OnDecreaseOffsetRequested;
+        _globalHotkeyService.Register();
+
         _startupCancellationTokenSource = new CancellationTokenSource();
         _ = StartMediaSessionServiceAsync(_startupCancellationTokenSource.Token);
     }
@@ -65,6 +75,7 @@ public partial class App : Application
         }
 
         _overlayWindowService?.Shutdown();
+        DisposeGlobalHotkeys();
         _lyricsSynchronizationService?.Dispose();
         _lyricsLookupService?.Dispose();
         _lyricsHttpClient?.Dispose();
@@ -104,5 +115,55 @@ public partial class App : Application
         httpClient.DefaultRequestHeaders.UserAgent.ParseAdd(
             "SpotifyLyricsOverlay/0.1 (+https://github.com/KareemN1936/Spotify-Lyrics-Overlay)");
         return httpClient;
+    }
+
+    private void OnToggleOverlayRequested(object? sender, EventArgs e)
+    {
+        _overlayWindowService?.Toggle();
+    }
+
+    private void OnToggleClickThroughRequested(object? sender, EventArgs e)
+    {
+        if (_overlaySettings is null)
+        {
+            return;
+        }
+
+        _overlaySettings.IsClickThroughEnabled = !_overlaySettings.IsClickThroughEnabled;
+    }
+
+    private void OnIncreaseOffsetRequested(object? sender, EventArgs e)
+    {
+        AdjustSynchronizationOffset(100);
+    }
+
+    private void OnDecreaseOffsetRequested(object? sender, EventArgs e)
+    {
+        AdjustSynchronizationOffset(-100);
+    }
+
+    private void AdjustSynchronizationOffset(int deltaMilliseconds)
+    {
+        if (_overlaySettings is null)
+        {
+            return;
+        }
+
+        _overlaySettings.SynchronizationOffsetMilliseconds += deltaMilliseconds;
+    }
+
+    private void DisposeGlobalHotkeys()
+    {
+        if (_globalHotkeyService is null)
+        {
+            return;
+        }
+
+        _globalHotkeyService.ToggleOverlayRequested -= OnToggleOverlayRequested;
+        _globalHotkeyService.ToggleClickThroughRequested -= OnToggleClickThroughRequested;
+        _globalHotkeyService.IncreaseOffsetRequested -= OnIncreaseOffsetRequested;
+        _globalHotkeyService.DecreaseOffsetRequested -= OnDecreaseOffsetRequested;
+        _globalHotkeyService.Dispose();
+        _globalHotkeyService = null;
     }
 }

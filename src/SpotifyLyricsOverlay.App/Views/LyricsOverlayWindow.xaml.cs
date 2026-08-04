@@ -4,6 +4,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using SpotifyLyricsOverlay.App.Models;
+using SpotifyLyricsOverlay.App.ViewModels;
 
 namespace SpotifyLyricsOverlay.App.Views;
 
@@ -16,7 +17,9 @@ public partial class LyricsOverlayWindow : Window
 
     private void OnOverlayMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (e.LeftButton != MouseButtonState.Pressed || IsInteractiveInput(e.OriginalSource as DependencyObject))
+        if (e.LeftButton != MouseButtonState.Pressed
+            || IsPositionLocked()
+            || IsInteractiveInput(e.OriginalSource as DependencyObject))
         {
             return;
         }
@@ -52,5 +55,11 @@ public partial class LyricsOverlayWindow : Window
         }
 
         return false;
+    }
+
+    private bool IsPositionLocked()
+    {
+        return DataContext is LyricsOverlayViewModel viewModel
+            && viewModel.Settings.IsOverlayPositionLocked;
     }
 }

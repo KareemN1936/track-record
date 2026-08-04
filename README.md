@@ -4,7 +4,7 @@ SpotifyLyricsOverlay is an independent Windows companion application designed to
 
 ## Current Development Status
 
-The current version contains the application foundation, a functional overlay, Spotify Desktop media-session detection, LRCLIB lyric lookup, LRC parsing, and synchronized lyric line selection. It provides a main control window, a reusable always-on-top lyrics overlay, overlay dragging, bottom-right resizing, adjustable opacity, adjustable current lyric font size, persistent overlay position, persistent overlay size, persistent appearance settings, safe fallback for invalid settings, a reset-layout control, live Spotify metadata from Windows media sessions, synchronized/plain lyric retrieval, parsed lyric text, and previous/current/next synchronized lyric display. Global shortcuts, system-tray behavior, and the final polished overlay are not implemented yet.
+The current version contains the application foundation, a functional overlay, Spotify Desktop media-session detection, LRCLIB lyric lookup, LRC parsing, synchronized lyric line selection, and global overlay shortcuts. It provides a main control window, a reusable always-on-top lyrics overlay, overlay dragging, bottom-right resizing, adjustable opacity, adjustable current lyric font size, persistent overlay position, persistent overlay size, persistent appearance settings, safe fallback for invalid settings, a reset-layout control, live Spotify metadata from Windows media sessions, synchronized/plain lyric retrieval, parsed lyric text, previous/current/next synchronized lyric display, click-through mode, lock-position mode, and global hotkeys. System-tray behavior and the final polished overlay are not implemented yet.
 
 Settings are stored for the current Windows user under the local application-data folder:
 
@@ -60,7 +60,8 @@ SpotifyLyricsOverlay/
 |       |   |-- LrcParser.cs
 |       |   |-- RelayCommand.cs
 |       |   |-- SynchronizedLyricSelector.cs
-|       |   `-- TrackMetadataNormalizer.cs
+|       |   |-- TrackMetadataNormalizer.cs
+|       |   `-- WindowInteropHelpers.cs
 |       |-- Models/
 |       |   |-- AppSettings.cs
 |       |   |-- LyricLine.cs
@@ -86,6 +87,7 @@ SpotifyLyricsOverlay/
 |       |   |-- IOverlayWindowService.cs
 |       |   |-- ISettingsService.cs
 |       |   |-- JsonSettingsService.cs
+|       |   |-- GlobalHotkeyService.cs
 |       |   `-- OverlayWindowService.cs
 |       |-- ViewModels/
 |       |   |-- LyricsOverlayViewModel.cs
@@ -125,6 +127,15 @@ Synchronized LRC text is parsed into timestamped lyric lines before display. The
 ## Lyric Synchronization
 
 The overlay selects previous, current, and next lyric lines from parsed LRC data using the last reported Spotify playback position plus local stopwatch elapsed time while playback is active. A user synchronization offset setting is applied before line selection. Line selection uses binary search over ordered timestamps.
+
+## Overlay Controls And Shortcuts
+
+- `Ctrl+Alt+L`: show or hide the overlay.
+- `Ctrl+Alt+K`: enable or disable click-through mode.
+- `Ctrl+Alt+Up`: increase lyric synchronization offset.
+- `Ctrl+Alt+Down`: decrease lyric synchronization offset.
+
+Click-through mode lets mouse input pass to windows underneath the overlay. Use `Ctrl+Alt+K` to disable it again.
 
 ## Spotify Affiliation
 

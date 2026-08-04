@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using SpotifyLyricsOverlay.App.Helpers;
 using SpotifyLyricsOverlay.App.Models;
 using SpotifyLyricsOverlay.App.Services.Lyrics;
 using SpotifyLyricsOverlay.App.Services.Media;
@@ -35,6 +36,7 @@ public sealed class OverlayWindowService : IOverlayWindowService
         _mediaSessionService = mediaSessionService ?? throw new ArgumentNullException(nameof(mediaSessionService));
         _lyricsLookupService = lyricsLookupService ?? throw new ArgumentNullException(nameof(lyricsLookupService));
         _lyricsSynchronizationService = lyricsSynchronizationService ?? throw new ArgumentNullException(nameof(lyricsSynchronizationService));
+        _settings.PropertyChanged += OnSettingsPropertyChanged;
     }
 
     public event EventHandler? VisibilityChanged;
@@ -118,6 +120,7 @@ public sealed class OverlayWindowService : IOverlayWindowService
 
         _overlayViewModel?.Dispose();
         _overlayViewModel = null;
+        _settings.PropertyChanged -= OnSettingsPropertyChanged;
         RaiseVisibilityChanged();
     }
 
@@ -141,6 +144,7 @@ public sealed class OverlayWindowService : IOverlayWindowService
         };
 
         ApplySettingsLayout(_overlayWindow, forceCenter: false);
+        ApplyClickThroughSetting();
         SubscribeWindowEvents(_overlayWindow);
     }
 
@@ -288,6 +292,29 @@ public sealed class OverlayWindowService : IOverlayWindowService
         }
 
         CaptureWindowLayout(window);
+    }
+
+    private void OnSettingsPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(OverlaySettingsViewModel.IsClickThroughEnabled))
+        {
+            ApplyClickThroughSetting();
+            SaveSettings();
+        }
+        else if (e.PropertyName is nameof(OverlaySettingsViewModel.IsAlwaysOnTop)
+            or nameof(OverlaySettingsViewModel.IsOverlayPositionLocked)
+            or nameof(OverlaySettingsViewModel.SynchronizationOffsetMilliseconds))
+        {
+            SaveSettings();
+        }
+    }
+
+    private void ApplyClickThroughSetting()
+    {
+        if (_overlayWindow is not null)
+        {
+            WindowInteropHelpers.SetClickThrough(_overlayWindow, _settings.IsClickThroughEnabled);
+        }
     }
 
     private void RaiseVisibilityChanged()

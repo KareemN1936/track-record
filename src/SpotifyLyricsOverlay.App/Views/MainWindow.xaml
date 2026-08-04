@@ -4,9 +4,9 @@
         xmlns:models="clr-namespace:SpotifyLyricsOverlay.App.Models"
         Title="Spotify Lyrics Overlay"
         Width="700"
-        Height="660"
+        Height="780"
         MinWidth="480"
-        MinHeight="620"
+        MinHeight="700"
         WindowStartupLocation="CenterScreen">
     <Grid Background="#F7F8FA">
         <Border MaxWidth="560"
@@ -172,6 +172,38 @@
                         IsMoveToPointEnabled="True"
                         IsSnapToTickEnabled="True"
                         Value="{Binding OverlaySettings.CurrentLyricFontSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                <TextBlock Margin="0,18,0,6"
+                           FontSize="13"
+                           Foreground="#3D444D">
+                    <Run Text="Lyric offset: " />
+                    <Run Text="{Binding OverlaySettings.SynchronizationOffsetDisplay, Mode=OneWay}" />
+                </TextBlock>
+                <Slider Minimum="0"
+                        Maximum="10000"
+                        AutomationProperties.Name="Lyrics synchronization offset"
+                        TickFrequency="100"
+                        IsMoveToPointEnabled="True"
+                        IsSnapToTickEnabled="True"
+                        Value="{Binding OverlaySettings.SynchronizationOffsetSliderValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                <WrapPanel Margin="0,18,0,0">
+                    <CheckBox Margin="0,0,18,8"
+                              Content="Always on top"
+                              IsChecked="{Binding OverlaySettings.IsAlwaysOnTop, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <CheckBox Margin="0,0,18,8"
+                              Content="Lock position"
+                              IsChecked="{Binding OverlaySettings.IsOverlayPositionLocked, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <CheckBox Margin="0,0,0,8"
+                              Content="Click-through"
+                              IsChecked="{Binding OverlaySettings.IsClickThroughEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                </WrapPanel>
+
+                <TextBlock Margin="0,8,0,0"
+                           Text="{Binding ShortcutSummary}"
+                           FontSize="12"
+                           Foreground="#59636E"
+                           TextWrapping="Wrap" />
 
                 <Button Margin="0,22,0,0"
                         MinWidth="170"

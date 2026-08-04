@@ -38,11 +38,13 @@ Notes: Added synchronization service using reported Spotify position, local stop
 
 ## Stage 7 - Overlay Usability
 
-Status: In progress
+Status: Completed
+
+Notes: Added pin/always-on-top setting, lock-position setting, click-through mode, synchronization offset control, and native global hotkeys for overlay toggle, click-through toggle, and offset adjustment.
 
 ## Stage 8 - System Tray And Lifecycle
 
-Status: Not started
+Status: In progress
 
 ## Stage 9 - Cache And Resilience
 
