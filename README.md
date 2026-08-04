@@ -4,7 +4,7 @@ SpotifyLyricsOverlay is an independent Windows companion application designed to
 
 ## Current Development Status
 
-The current version contains the application foundation, a functional overlay, Spotify Desktop media-session detection, LRCLIB lyric lookup, LRC parsing, synchronized lyric line selection, global overlay shortcuts, notification-area lifecycle support, resilient local lyrics caching, and accessibility-focused UI refinements. It provides a main control window, a reusable always-on-top lyrics overlay, overlay dragging, bottom-right resizing, adjustable opacity, adjustable current lyric font size, persistent overlay position, persistent overlay size, persistent appearance settings, safe fallback for invalid settings, a reset-layout control, live Spotify metadata from Windows media sessions, synchronized/plain lyric retrieval, parsed lyric text, previous/current/next synchronized lyric display, click-through mode, lock-position mode, global hotkeys, close-to-tray behavior, start-minimized support, a tray menu, cache status display, a clear-cache control, keyboard-friendly overlay hiding, tooltips, and automation metadata.
+The current version contains the application foundation, a functional overlay, Spotify Desktop media-session detection, LRCLIB lyric lookup, LRC parsing, synchronized lyric line selection, global overlay shortcuts, notification-area lifecycle support, resilient local lyrics caching, accessibility-focused UI refinements, and a lightweight diagnostics surface. It provides a main control window, a reusable always-on-top lyrics overlay, overlay dragging, bottom-right resizing, adjustable opacity, adjustable current lyric font size, persistent overlay position, persistent overlay size, persistent appearance settings, safe fallback for invalid settings, a reset-layout control, live Spotify metadata from Windows media sessions, synchronized/plain lyric retrieval, parsed lyric text, previous/current/next synchronized lyric display, click-through mode, lock-position mode, global hotkeys, close-to-tray behavior, start-minimized support, a tray menu, cache status display, a clear-cache control, keyboard-friendly overlay hiding, tooltips, automation metadata, runtime diagnostics, and non-sensitive settings/cache path display.
 
 Settings are stored for the current Windows user under the local application-data folder:
 
@@ -93,6 +93,8 @@ SpotifyLyricsOverlay/
 |       |   |-- Media/
 |       |   |   |-- IMediaSessionService.cs
 |       |   |   `-- SpotifyMediaSessionService.cs
+|       |   |-- DiagnosticsService.cs
+|       |   |-- IDiagnosticsService.cs
 |       |   |-- IOverlayWindowService.cs
 |       |   |-- ISettingsService.cs
 |       |   |-- JsonSettingsService.cs
@@ -114,6 +116,7 @@ SpotifyLyricsOverlay/
 |-- SpotifyLyricsOverlay.sln
 |-- tests/
 |   `-- SpotifyLyricsOverlay.Tests/
+|       |-- DiagnosticsServiceTests.cs
 |       |-- JsonSettingsServiceTests.cs
 |       |-- LrcParserTests.cs
 |       |-- LyricsCacheServiceTests.cs
@@ -161,6 +164,10 @@ Closing the main control window hides it to the Windows notification area. Use t
 ## Accessibility And Input
 
 The control window uses labeled sliders, tooltips, and automation metadata for key controls. The overlay hide button is keyboard-focusable, and the overlay can be hidden with `Esc` when it has keyboard focus.
+
+## Diagnostics
+
+The control window displays the latest non-sensitive runtime diagnostic message, diagnostic severity, settings file path, and lyrics cache folder. Startup, global shortcut registration, media-session startup, and cache clearing report status through an in-process diagnostics service. Detailed non-fatal failures are written to debug output without requiring a logging package.
 
 ## Spotify Affiliation
 

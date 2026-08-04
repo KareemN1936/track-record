@@ -18,6 +18,7 @@ public partial class App : System.Windows.Application
     private LyricsSynchronizationService? _lyricsSynchronizationService;
     private GlobalHotkeyService? _globalHotkeyService;
     private TrayIconService? _trayIconService;
+    private DiagnosticsService? _diagnosticsService;
     private OverlaySettingsViewModel? _overlaySettings;
     private HttpClient? _lyricsHttpClient;
     private CancellationTokenSource? _startupCancellationTokenSource;
@@ -27,8 +28,10 @@ public partial class App : System.Windows.Application
     {
         base.OnStartup(e);
 
+        _diagnosticsService = new DiagnosticsService();
         var settingsService = new JsonSettingsService();
         var appSettings = settingsService.Load();
+        _diagnosticsService.ReportInfo("Application settings loaded.");
         var overlaySettings = new OverlaySettingsViewModel(appSettings);
         _overlaySettings = overlaySettings;
         _mediaSessionService = new SpotifyMediaSessionService(Dispatcher);
@@ -43,7 +46,13 @@ public partial class App : System.Windows.Application
             _mediaSessionService,
             _lyricsLookupService,
             _lyricsSynchronizationService);
-        var mainViewModel = new MainViewModel(_overlayWindowService, overlaySettings, _mediaSessionService, _lyricsLookupService);
+        var mainViewModel = new MainViewModel(
+            _overlayWindowService,
+            overlaySettings,
+            _mediaSessionService,
+            _lyricsLookupService,
+            settingsService,
+            _diagnosticsService);
         var mainWindow = new MainWindow
         {
             DataContext = mainViewModel
@@ -72,6 +81,7 @@ public partial class App : System.Windows.Application
         _globalHotkeyService.IncreaseOffsetRequested += OnIncreaseOffsetRequested;
         _globalHotkeyService.DecreaseOffsetRequested += OnDecreaseOffsetRequested;
         _globalHotkeyService.Register();
+        _diagnosticsService.ReportInfo(_globalHotkeyService.RegistrationStatus);
 
         _startupCancellationTokenSource = new CancellationTokenSource();
         _ = StartMediaSessionServiceAsync(_startupCancellationTokenSource.Token);
@@ -132,10 +142,16 @@ public partial class App : System.Windows.Application
         try
         {
             await _mediaSessionService.StartAsync(cancellationToken);
+            _diagnosticsService?.ReportInfo("Spotify media session listener started.");
         }
         catch (OperationCanceledException)
         {
             Debug.WriteLine("Spotify media session startup was canceled.");
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Spotify media session startup failed. {ex.Message}");
+            _diagnosticsService?.ReportWarning("Spotify media session listener could not be started.");
         }
     }
 

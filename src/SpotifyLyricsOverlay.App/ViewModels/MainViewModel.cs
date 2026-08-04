@@ -16,6 +16,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private readonly IOverlayWindowService _overlayWindowService;
     private readonly IMediaSessionService _mediaSessionService;
     private readonly ILyricsLookupService _lyricsLookupService;
+    private readonly ISettingsService _settingsService;
+    private readonly IDiagnosticsService _diagnosticsService;
+    private readonly Dispatcher _dispatcher;
     private readonly DispatcherTimer _positionDisplayTimer;
     private readonly Stopwatch _positionStopwatch = new();
     private TrackInfo _currentTrack = TrackInfo.SpotifyNotDetected;
@@ -25,12 +28,17 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         IOverlayWindowService overlayWindowService,
         OverlaySettingsViewModel overlaySettings,
         IMediaSessionService mediaSessionService,
-        ILyricsLookupService lyricsLookupService)
+        ILyricsLookupService lyricsLookupService,
+        ISettingsService settingsService,
+        IDiagnosticsService diagnosticsService)
     {
         _overlayWindowService = overlayWindowService ?? throw new ArgumentNullException(nameof(overlayWindowService));
         OverlaySettings = overlaySettings ?? throw new ArgumentNullException(nameof(overlaySettings));
         _mediaSessionService = mediaSessionService ?? throw new ArgumentNullException(nameof(mediaSessionService));
         _lyricsLookupService = lyricsLookupService ?? throw new ArgumentNullException(nameof(lyricsLookupService));
+        _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
+        _diagnosticsService = diagnosticsService ?? throw new ArgumentNullException(nameof(diagnosticsService));
+        _dispatcher = Dispatcher.CurrentDispatcher;
         _currentTrack = _mediaSessionService.CurrentTrack ?? TrackInfo.SpotifyNotDetected;
 
         _overlayWindowService.VisibilityChanged += OnOverlayVisibilityChanged;
@@ -38,6 +46,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _mediaSessionService.PlaybackStateChanged += OnPlaybackStateChanged;
         _mediaSessionService.PositionChanged += OnPositionChanged;
         _lyricsLookupService.LyricsChanged += OnLyricsChanged;
+        _diagnosticsService.DiagnosticsChanged += OnDiagnosticsChanged;
 
         ToggleOverlayCommand = new RelayCommand(_ => ToggleOverlay());
         ResetOverlayLayoutCommand = new RelayCommand(_ => _overlayWindowService.ResetLayout());
@@ -86,6 +95,14 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     public string CacheLocation => _lyricsLookupService.CacheDirectory;
 
+    public string SettingsLocation => _settingsService.SettingsPath;
+
+    public string DiagnosticSeverity => _diagnosticsService.LatestSeverity;
+
+    public string DiagnosticMessage => _diagnosticsService.LatestMessage;
+
+    public string DiagnosticUpdatedAt => _diagnosticsService.LastUpdatedAt?.ToLocalTime().ToString("g") ?? "Not updated yet";
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public void Dispose()
@@ -95,6 +112,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _mediaSessionService.PlaybackStateChanged -= OnPlaybackStateChanged;
         _mediaSessionService.PositionChanged -= OnPositionChanged;
         _lyricsLookupService.LyricsChanged -= OnLyricsChanged;
+        _diagnosticsService.DiagnosticsChanged -= OnDiagnosticsChanged;
         _positionDisplayTimer.Tick -= OnPositionDisplayTimerTick;
         _positionDisplayTimer.Stop();
     }
@@ -108,6 +126,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private void ClearLyricsCache()
     {
         _lyricsLookupService.ClearCache();
+        _diagnosticsService.ReportInfo("Lyrics cache cleared.");
         OnPropertyChanged(nameof(LyricsAvailabilityStatus));
     }
 
@@ -181,6 +200,19 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private void OnLyricsChanged(object? sender, LyricsChangedEventArgs e)
     {
         OnPropertyChanged(nameof(LyricsAvailabilityStatus));
+    }
+
+    private void OnDiagnosticsChanged(object? sender, EventArgs e)
+    {
+        if (!_dispatcher.CheckAccess())
+        {
+            _dispatcher.BeginInvoke(() => OnDiagnosticsChanged(sender, e));
+            return;
+        }
+
+        OnPropertyChanged(nameof(DiagnosticSeverity));
+        OnPropertyChanged(nameof(DiagnosticMessage));
+        OnPropertyChanged(nameof(DiagnosticUpdatedAt));
     }
 
     private TimeSpan GetEstimatedPosition()

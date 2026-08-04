@@ -227,12 +227,74 @@
                            Foreground="#59636E"
                            TextWrapping="Wrap" />
 
-                <TextBlock Margin="0,8,0,0"
-                           AutomationProperties.Name="Lyrics cache location"
-                           Text="{Binding CacheLocation}"
-                           FontSize="12"
-                           Foreground="#59636E"
-                           TextWrapping="Wrap" />
+                <Separator Margin="0,22,0,18" />
+
+                <TextBlock Text="Diagnostics"
+                           FontSize="16"
+                           FontWeight="SemiBold"
+                           Foreground="#1F2328" />
+
+                <Grid Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="130" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0"
+                               Grid.Column="0"
+                               Margin="0,0,12,8"
+                               Text="Runtime"
+                               Foreground="#59636E" />
+                    <TextBlock Grid.Row="0"
+                               Grid.Column="1"
+                               Margin="0,0,0,8"
+                               AutomationProperties.Name="Runtime diagnostic message"
+                               Text="{Binding DiagnosticMessage}"
+                               Foreground="#1F2328"
+                               TextWrapping="Wrap" />
+
+                    <TextBlock Grid.Row="1"
+                               Grid.Column="0"
+                               Margin="0,0,12,8"
+                               Text="Severity"
+                               Foreground="#59636E" />
+                    <TextBlock Grid.Row="1"
+                               Grid.Column="1"
+                               Margin="0,0,0,8"
+                               Text="{Binding DiagnosticSeverity}"
+                               Foreground="#1F2328" />
+
+                    <TextBlock Grid.Row="2"
+                               Grid.Column="0"
+                               Margin="0,0,12,8"
+                               Text="Settings"
+                               Foreground="#59636E" />
+                    <TextBlock Grid.Row="2"
+                               Grid.Column="1"
+                               Margin="0,0,0,8"
+                               AutomationProperties.Name="Settings file location"
+                               Text="{Binding SettingsLocation}"
+                               Foreground="#1F2328"
+                               TextWrapping="Wrap" />
+
+                    <TextBlock Grid.Row="3"
+                               Grid.Column="0"
+                               Margin="0,0,12,0"
+                               Text="Lyrics cache"
+                               Foreground="#59636E" />
+                    <TextBlock Grid.Row="3"
+                               Grid.Column="1"
+                               AutomationProperties.Name="Lyrics cache location"
+                               Text="{Binding CacheLocation}"
+                               Foreground="#1F2328"
+                               TextWrapping="Wrap" />
+                </Grid>
 
                 <StackPanel Margin="0,22,0,0"
                             Orientation="Horizontal">

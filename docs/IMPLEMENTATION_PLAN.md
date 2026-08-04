@@ -68,11 +68,13 @@ Notes: Added smaller UI copy corrections, scroll-safe main-window layout, toolti
 
 ## Stage 12 - Diagnostics And Error States
 
-Status: In progress
+Status: Completed
+
+Notes: Added lightweight diagnostics service, runtime diagnostic display, non-sensitive settings/cache paths, startup/hotkey/media status reporting, clear-cache status reporting, and automated diagnostics service tests.
 
 ## Stage 13 - Continuous Integration
 
-Status: Not started
+Status: In progress
 
 ## Stage 14 - Release Publishing
 
