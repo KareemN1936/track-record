@@ -8,7 +8,7 @@ The current version contains the application foundation, a functional overlay, S
 
 ## Screenshots
 
-Screenshots are not committed yet. Suggested placeholders for release notes:
+Screenshots are not committed yet. Planned screenshot slots for release notes:
 
 - Main control window showing Spotify metadata, lyric status, overlay settings, and diagnostics.
 - Floating always-on-top lyrics overlay with previous/current/next lyric lines.
