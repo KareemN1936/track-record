@@ -1,6 +1,8 @@
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
+using System.Windows.Threading;
 using SpotifyLyricsOverlay.App.Helpers;
 using SpotifyLyricsOverlay.App.Models;
 using SpotifyLyricsOverlay.App.Services;
@@ -12,7 +14,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 {
     private readonly IOverlayWindowService _overlayWindowService;
     private readonly IMediaSessionService _mediaSessionService;
+    private readonly DispatcherTimer _positionDisplayTimer;
+    private readonly Stopwatch _positionStopwatch = new();
     private TrackInfo _currentTrack = TrackInfo.SpotifyNotDetected;
+    private TimeSpan _lastReportedPosition;
 
     public MainViewModel(
         IOverlayWindowService overlayWindowService,
@@ -31,6 +36,14 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
         ToggleOverlayCommand = new RelayCommand(_ => ToggleOverlay());
         ResetOverlayLayoutCommand = new RelayCommand(_ => _overlayWindowService.ResetLayout());
+        _lastReportedPosition = _currentTrack.Position;
+        _positionDisplayTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromSeconds(1)
+        };
+        _positionDisplayTimer.Tick += OnPositionDisplayTimerTick;
+        _positionDisplayTimer.Start();
+        RestartPositionStopwatchIfPlaying(_currentTrack.PlaybackStatus);
     }
 
     public string ApplicationName { get; } = "Spotify Lyrics Overlay";
@@ -55,7 +68,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     public string PlaybackStatusText => _currentTrack.PlaybackStatus.ToString();
 
-    public string PositionText => FormatTime(_currentTrack.Position);
+    public string PositionText => FormatTime(GetEstimatedPosition());
 
     public string DurationText => _currentTrack.Duration > TimeSpan.Zero ? FormatTime(_currentTrack.Duration) : "--:--";
 
@@ -71,6 +84,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _mediaSessionService.TrackChanged -= OnTrackChanged;
         _mediaSessionService.PlaybackStateChanged -= OnPlaybackStateChanged;
         _mediaSessionService.PositionChanged -= OnPositionChanged;
+        _positionDisplayTimer.Tick -= OnPositionDisplayTimerTick;
+        _positionDisplayTimer.Stop();
     }
 
     private void ToggleOverlay()
@@ -87,6 +102,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private void OnTrackChanged(object? sender, TrackInfo track)
     {
         _currentTrack = track;
+        _lastReportedPosition = track.Position;
+        RestartPositionStopwatchIfPlaying(track.PlaybackStatus);
         OnPropertyChanged(nameof(ConnectionStatus));
         OnPropertyChanged(nameof(TrackTitle));
         OnPropertyChanged(nameof(ArtistName));
@@ -110,6 +127,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             SourceApplicationIdentifier = _currentTrack.SourceApplicationIdentifier,
             TrackIdentityKey = _currentTrack.TrackIdentityKey
         };
+        RestartPositionStopwatchIfPlaying(e.PlaybackStatus);
 
         OnPropertyChanged(nameof(PlaybackStatusText));
         OnPropertyChanged(nameof(LyricsAvailabilityStatus));
@@ -128,9 +146,46 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             SourceApplicationIdentifier = _currentTrack.SourceApplicationIdentifier,
             TrackIdentityKey = _currentTrack.TrackIdentityKey
         };
+        _lastReportedPosition = e.Position;
+        RestartPositionStopwatchIfPlaying(_currentTrack.PlaybackStatus);
 
         OnPropertyChanged(nameof(PositionText));
         OnPropertyChanged(nameof(DurationText));
+    }
+
+    private void OnPositionDisplayTimerTick(object? sender, EventArgs e)
+    {
+        if (_currentTrack.PlaybackStatus == PlaybackStatus.Playing)
+        {
+            OnPropertyChanged(nameof(PositionText));
+        }
+    }
+
+    private TimeSpan GetEstimatedPosition()
+    {
+        if (_currentTrack.PlaybackStatus != PlaybackStatus.Playing)
+        {
+            return _lastReportedPosition;
+        }
+
+        var estimatedPosition = _lastReportedPosition + _positionStopwatch.Elapsed;
+        if (_currentTrack.Duration > TimeSpan.Zero && estimatedPosition > _currentTrack.Duration)
+        {
+            return _currentTrack.Duration;
+        }
+
+        return estimatedPosition;
+    }
+
+    private void RestartPositionStopwatchIfPlaying(PlaybackStatus playbackStatus)
+    {
+        if (playbackStatus == PlaybackStatus.Playing)
+        {
+            _positionStopwatch.Restart();
+            return;
+        }
+
+        _positionStopwatch.Reset();
     }
 
     private static string FormatTime(TimeSpan value)

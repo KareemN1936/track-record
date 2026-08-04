@@ -14,11 +14,13 @@ Notes: Implemented Windows media-session abstraction and Spotify session selecti
 
 ## Stage 3 - Live Playback Metadata
 
-Status: In progress
+Status: Completed
+
+Notes: Main window displays Spotify connection, track, artist, album, playback status, position, duration, and lyrics status. Overlay shows real track metadata with a neutral lyrics-searching state.
 
 ## Stage 4 - Lyrics Provider
 
-Status: Not started
+Status: In progress
 
 ## Stage 5 - LRC Parsing
 
