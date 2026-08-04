@@ -4,7 +4,7 @@ SpotifyLyricsOverlay is an independent Windows companion application designed to
 
 ## Current Development Status
 
-The current version contains the application foundation, a functional overlay, Spotify Desktop media-session detection, LRCLIB lyric lookup, LRC parsing, synchronized lyric line selection, and global overlay shortcuts. It provides a main control window, a reusable always-on-top lyrics overlay, overlay dragging, bottom-right resizing, adjustable opacity, adjustable current lyric font size, persistent overlay position, persistent overlay size, persistent appearance settings, safe fallback for invalid settings, a reset-layout control, live Spotify metadata from Windows media sessions, synchronized/plain lyric retrieval, parsed lyric text, previous/current/next synchronized lyric display, click-through mode, lock-position mode, and global hotkeys. System-tray behavior and the final polished overlay are not implemented yet.
+The current version contains the application foundation, a functional overlay, Spotify Desktop media-session detection, LRCLIB lyric lookup, LRC parsing, synchronized lyric line selection, global overlay shortcuts, and notification-area lifecycle support. It provides a main control window, a reusable always-on-top lyrics overlay, overlay dragging, bottom-right resizing, adjustable opacity, adjustable current lyric font size, persistent overlay position, persistent overlay size, persistent appearance settings, safe fallback for invalid settings, a reset-layout control, live Spotify metadata from Windows media sessions, synchronized/plain lyric retrieval, parsed lyric text, previous/current/next synchronized lyric display, click-through mode, lock-position mode, global hotkeys, close-to-tray behavior, start-minimized support, and a tray menu. Lyrics caching and the final polished overlay are not implemented yet.
 
 Settings are stored for the current Windows user under the local application-data folder:
 
@@ -88,7 +88,8 @@ SpotifyLyricsOverlay/
 |       |   |-- ISettingsService.cs
 |       |   |-- JsonSettingsService.cs
 |       |   |-- GlobalHotkeyService.cs
-|       |   `-- OverlayWindowService.cs
+|       |   |-- OverlayWindowService.cs
+|       |   `-- TrayIconService.cs
 |       |-- ViewModels/
 |       |   |-- LyricsOverlayViewModel.cs
 |       |   |-- MainViewModel.cs
@@ -136,6 +137,10 @@ The overlay selects previous, current, and next lyric lines from parsed LRC data
 - `Ctrl+Alt+Down`: decrease lyric synchronization offset.
 
 Click-through mode lets mouse input pass to windows underneath the overlay. Use `Ctrl+Alt+K` to disable it again.
+
+## Tray Lifecycle
+
+Closing the main control window hides it to the Windows notification area. Use the tray menu to show or hide lyrics, reopen the control window, pause or resume overlay updates, open settings, or exit the app. The explicit Exit action shuts down the overlay, media subscriptions, hotkeys, lyric services, settings persistence, and tray resources.
 
 ## Spotify Affiliation
 

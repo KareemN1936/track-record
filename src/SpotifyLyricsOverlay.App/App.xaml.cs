@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.ComponentModel;
 using System.Net.Http;
 using System.Windows;
 using SpotifyLyricsOverlay.App.Services;
@@ -9,16 +10,18 @@ using SpotifyLyricsOverlay.App.Views;
 
 namespace SpotifyLyricsOverlay.App;
 
-public partial class App : Application
+public partial class App : System.Windows.Application
 {
     private OverlayWindowService? _overlayWindowService;
     private SpotifyMediaSessionService? _mediaSessionService;
     private LyricsLookupService? _lyricsLookupService;
     private LyricsSynchronizationService? _lyricsSynchronizationService;
     private GlobalHotkeyService? _globalHotkeyService;
+    private TrayIconService? _trayIconService;
     private OverlaySettingsViewModel? _overlaySettings;
     private HttpClient? _lyricsHttpClient;
     private CancellationTokenSource? _startupCancellationTokenSource;
+    private bool _isExitRequested;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -45,9 +48,22 @@ public partial class App : Application
             DataContext = mainViewModel
         };
 
+        mainWindow.Closing += OnMainWindowClosing;
         mainWindow.Closed += OnMainWindowClosed;
         MainWindow = mainWindow;
         mainWindow.Show();
+
+        _trayIconService = new TrayIconService(_overlayWindowService, _lyricsSynchronizationService);
+        _trayIconService.ShowLyricsRequested += OnShowLyricsRequested;
+        _trayIconService.HideLyricsRequested += OnHideLyricsRequested;
+        _trayIconService.OpenControlWindowRequested += OnOpenControlWindowRequested;
+        _trayIconService.ToggleOverlayUpdatesRequested += OnToggleOverlayUpdatesRequested;
+        _trayIconService.ExitRequested += OnExitRequested;
+
+        if (overlaySettings.StartMinimizedToTray)
+        {
+            mainWindow.Hide();
+        }
 
         _globalHotkeyService = new GlobalHotkeyService(mainWindow);
         _globalHotkeyService.ToggleOverlayRequested += OnToggleOverlayRequested;
@@ -60,12 +76,28 @@ public partial class App : Application
         _ = StartMediaSessionServiceAsync(_startupCancellationTokenSource.Token);
     }
 
+    private void OnMainWindowClosing(object? sender, CancelEventArgs e)
+    {
+        if (_isExitRequested)
+        {
+            return;
+        }
+
+        e.Cancel = true;
+        if (sender is MainWindow mainWindow)
+        {
+            mainWindow.Hide();
+            _trayIconService?.ShowBalloonTip("Spotify Lyrics Overlay", "Still running in the notification area.");
+        }
+    }
+
     private async void OnMainWindowClosed(object? sender, EventArgs e)
     {
         _startupCancellationTokenSource?.Cancel();
 
         if (sender is MainWindow mainWindow)
         {
+            mainWindow.Closing -= OnMainWindowClosing;
             mainWindow.Closed -= OnMainWindowClosed;
 
             if (mainWindow.DataContext is IDisposable disposableDataContext)
@@ -76,6 +108,7 @@ public partial class App : Application
 
         _overlayWindowService?.Shutdown();
         DisposeGlobalHotkeys();
+        DisposeTrayIcon();
         _lyricsSynchronizationService?.Dispose();
         _lyricsLookupService?.Dispose();
         _lyricsHttpClient?.Dispose();
@@ -122,6 +155,38 @@ public partial class App : Application
         _overlayWindowService?.Toggle();
     }
 
+    private void OnShowLyricsRequested(object? sender, EventArgs e)
+    {
+        _overlayWindowService?.Show();
+    }
+
+    private void OnHideLyricsRequested(object? sender, EventArgs e)
+    {
+        _overlayWindowService?.Hide();
+    }
+
+    private void OnOpenControlWindowRequested(object? sender, EventArgs e)
+    {
+        if (MainWindow is null)
+        {
+            return;
+        }
+
+        MainWindow.Show();
+        MainWindow.Activate();
+    }
+
+    private void OnToggleOverlayUpdatesRequested(object? sender, EventArgs e)
+    {
+        _lyricsSynchronizationService?.TogglePaused();
+    }
+
+    private void OnExitRequested(object? sender, EventArgs e)
+    {
+        _isExitRequested = true;
+        MainWindow?.Close();
+    }
+
     private void OnToggleClickThroughRequested(object? sender, EventArgs e)
     {
         if (_overlaySettings is null)
@@ -165,5 +230,21 @@ public partial class App : Application
         _globalHotkeyService.DecreaseOffsetRequested -= OnDecreaseOffsetRequested;
         _globalHotkeyService.Dispose();
         _globalHotkeyService = null;
+    }
+
+    private void DisposeTrayIcon()
+    {
+        if (_trayIconService is null)
+        {
+            return;
+        }
+
+        _trayIconService.ShowLyricsRequested -= OnShowLyricsRequested;
+        _trayIconService.HideLyricsRequested -= OnHideLyricsRequested;
+        _trayIconService.OpenControlWindowRequested -= OnOpenControlWindowRequested;
+        _trayIconService.ToggleOverlayUpdatesRequested -= OnToggleOverlayUpdatesRequested;
+        _trayIconService.ExitRequested -= OnExitRequested;
+        _trayIconService.Dispose();
+        _trayIconService = null;
     }
 }

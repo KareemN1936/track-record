@@ -44,11 +44,13 @@ Notes: Added pin/always-on-top setting, lock-position setting, click-through mod
 
 ## Stage 8 - System Tray And Lifecycle
 
-Status: In progress
+Status: Completed
+
+Notes: Added notification-area icon, tray menu actions, close-to-tray behavior, start-minimized setting, pause/resume overlay updates action, and explicit Exit lifecycle path.
 
 ## Stage 9 - Cache And Resilience
 
-Status: Not started
+Status: In progress
 
 ## Stage 10 - Automated Tests
 

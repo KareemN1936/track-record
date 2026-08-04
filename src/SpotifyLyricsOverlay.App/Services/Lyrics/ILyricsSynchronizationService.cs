@@ -13,4 +13,8 @@ public interface ILyricsSynchronizationService : IDisposable
     string NextLine { get; }
 
     bool IsSynchronized { get; }
+
+    bool IsPaused { get; }
+
+    void TogglePaused();
 }

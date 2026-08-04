@@ -20,6 +20,7 @@ public sealed class OverlaySettingsViewModel : INotifyPropertyChanged
     private int _synchronizationOffsetMilliseconds;
     private bool _isClickThroughEnabled;
     private bool _isOverlayPositionLocked;
+    private bool _startMinimizedToTray;
 
     public OverlaySettingsViewModel(AppSettings settings)
     {
@@ -37,6 +38,7 @@ public sealed class OverlaySettingsViewModel : INotifyPropertyChanged
         _synchronizationOffsetMilliseconds = validatedSettings.SynchronizationOffsetMilliseconds;
         _isClickThroughEnabled = validatedSettings.IsClickThroughEnabled;
         _isOverlayPositionLocked = validatedSettings.IsOverlayPositionLocked;
+        _startMinimizedToTray = validatedSettings.StartMinimizedToTray;
     }
 
     public double OverlayOpacity
@@ -121,6 +123,12 @@ public sealed class OverlaySettingsViewModel : INotifyPropertyChanged
         set => SetField(ref _isOverlayPositionLocked, value);
     }
 
+    public bool StartMinimizedToTray
+    {
+        get => _startMinimizedToTray;
+        set => SetField(ref _startMinimizedToTray, value);
+    }
+
     public string OverlayOpacityPercentage => $"{Math.Round(OverlayOpacity * 100):0}%";
 
     public string CurrentLyricFontSizeDisplay => $"{CurrentLyricFontSize:0}";
@@ -143,7 +151,8 @@ public sealed class OverlaySettingsViewModel : INotifyPropertyChanged
             VisibleLyricLines = VisibleLyricLines,
             SynchronizationOffsetMilliseconds = SynchronizationOffsetMilliseconds,
             IsClickThroughEnabled = IsClickThroughEnabled,
-            IsOverlayPositionLocked = IsOverlayPositionLocked
+            IsOverlayPositionLocked = IsOverlayPositionLocked,
+            StartMinimizedToTray = StartMinimizedToTray
         };
     }
 

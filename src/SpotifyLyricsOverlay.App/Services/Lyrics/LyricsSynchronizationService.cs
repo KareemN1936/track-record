@@ -50,6 +50,8 @@ public sealed class LyricsSynchronizationService : ILyricsSynchronizationService
 
     public bool IsSynchronized { get; private set; }
 
+    public bool IsPaused { get; private set; }
+
     public void Dispose()
     {
         _mediaSessionService.TrackChanged -= OnTrackChanged;
@@ -58,6 +60,20 @@ public sealed class LyricsSynchronizationService : ILyricsSynchronizationService
         _lyricsLookupService.LyricsChanged -= OnLyricsChanged;
         _updateTimer.Tick -= OnUpdateTimerTick;
         _updateTimer.Stop();
+    }
+
+    public void TogglePaused()
+    {
+        IsPaused = !IsPaused;
+        if (IsPaused)
+        {
+            _updateTimer.Stop();
+            return;
+        }
+
+        RestartStopwatchIfPlaying();
+        _updateTimer.Start();
+        UpdateCurrentLines();
     }
 
     private void OnTrackChanged(object? sender, TrackInfo track)
@@ -130,7 +146,7 @@ public sealed class LyricsSynchronizationService : ILyricsSynchronizationService
 
     private void OnUpdateTimerTick(object? sender, EventArgs e)
     {
-        if (_playbackStatus == PlaybackStatus.Playing && _synchronizedLines.Count > 0)
+        if (!IsPaused && _playbackStatus == PlaybackStatus.Playing && _synchronizedLines.Count > 0)
         {
             UpdateCurrentLines();
         }

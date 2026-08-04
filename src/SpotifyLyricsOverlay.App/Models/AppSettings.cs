@@ -52,6 +52,8 @@ public sealed class AppSettings
 
     public bool IsOverlayPositionLocked { get; set; }
 
+    public bool StartMinimizedToTray { get; set; }
+
     public static AppSettings CreateDefault()
     {
         return new AppSettings();
@@ -85,7 +87,8 @@ public sealed class AppSettings
             VisibleLyricLines = Math.Clamp(settings.VisibleLyricLines, MinVisibleLyricLines, MaxVisibleLyricLines),
             SynchronizationOffsetMilliseconds = Math.Clamp(settings.SynchronizationOffsetMilliseconds, MinSynchronizationOffsetMilliseconds, MaxSynchronizationOffsetMilliseconds),
             IsClickThroughEnabled = settings.IsClickThroughEnabled,
-            IsOverlayPositionLocked = settings.IsOverlayPositionLocked
+            IsOverlayPositionLocked = settings.IsOverlayPositionLocked,
+            StartMinimizedToTray = settings.StartMinimizedToTray
         };
     }
 

@@ -46,7 +46,7 @@ public partial class LyricsOverlayWindow : Window
     {
         while (source is not null)
         {
-            if (source is Button or Thumb)
+            if (source is System.Windows.Controls.Button or Thumb)
             {
                 return true;
             }
