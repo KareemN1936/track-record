@@ -86,4 +86,6 @@ Notes: Added release metadata and a self-contained Windows x64 folder publish pr
 
 ## Stage 15 - Documentation
 
-Status: In progress
+Status: Completed
+
+Notes: Added architecture and user guide documentation, refreshed README links and project structure, and aligned final documentation with current behavior.
