@@ -32,11 +32,13 @@ Notes: Added robust LRC parser and xUnit coverage for ordering, fractional times
 
 ## Stage 6 - Lyrics Synchronization
 
-Status: In progress
+Status: Completed
+
+Notes: Added synchronization service using reported Spotify position, local stopwatch progression while playing, user offset, parsed LRC lines, and binary-search line selection. Overlay now displays previous/current/next synchronized lines.
 
 ## Stage 7 - Overlay Usability
 
-Status: Not started
+Status: In progress
 
 ## Stage 8 - System Tray And Lifecycle
 

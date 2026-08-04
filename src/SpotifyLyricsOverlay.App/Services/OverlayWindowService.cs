@@ -17,6 +17,7 @@ public sealed class OverlayWindowService : IOverlayWindowService
     private readonly OverlaySettingsViewModel _settings;
     private readonly IMediaSessionService _mediaSessionService;
     private readonly ILyricsLookupService _lyricsLookupService;
+    private readonly ILyricsSynchronizationService _lyricsSynchronizationService;
     private LyricsOverlayWindow? _overlayWindow;
     private LyricsOverlayViewModel? _overlayViewModel;
     private bool _isShuttingDown;
@@ -26,12 +27,14 @@ public sealed class OverlayWindowService : IOverlayWindowService
         ISettingsService settingsService,
         OverlaySettingsViewModel settings,
         IMediaSessionService mediaSessionService,
-        ILyricsLookupService lyricsLookupService)
+        ILyricsLookupService lyricsLookupService,
+        ILyricsSynchronizationService lyricsSynchronizationService)
     {
         _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _mediaSessionService = mediaSessionService ?? throw new ArgumentNullException(nameof(mediaSessionService));
         _lyricsLookupService = lyricsLookupService ?? throw new ArgumentNullException(nameof(lyricsLookupService));
+        _lyricsSynchronizationService = lyricsSynchronizationService ?? throw new ArgumentNullException(nameof(lyricsSynchronizationService));
     }
 
     public event EventHandler? VisibilityChanged;
@@ -126,7 +129,12 @@ public sealed class OverlayWindowService : IOverlayWindowService
         }
 
         _isShuttingDown = false;
-        _overlayViewModel = new LyricsOverlayViewModel(this, _settings, _mediaSessionService, _lyricsLookupService);
+        _overlayViewModel = new LyricsOverlayViewModel(
+            this,
+            _settings,
+            _mediaSessionService,
+            _lyricsLookupService,
+            _lyricsSynchronizationService);
         _overlayWindow = new LyricsOverlayWindow
         {
             DataContext = _overlayViewModel

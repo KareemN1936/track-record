@@ -14,6 +14,7 @@ public partial class App : Application
     private OverlayWindowService? _overlayWindowService;
     private SpotifyMediaSessionService? _mediaSessionService;
     private LyricsLookupService? _lyricsLookupService;
+    private LyricsSynchronizationService? _lyricsSynchronizationService;
     private HttpClient? _lyricsHttpClient;
     private CancellationTokenSource? _startupCancellationTokenSource;
 
@@ -28,7 +29,13 @@ public partial class App : Application
         _lyricsHttpClient = CreateLyricsHttpClient();
         var lyricsProvider = new LrcLibLyricsProvider(_lyricsHttpClient);
         _lyricsLookupService = new LyricsLookupService(_mediaSessionService, lyricsProvider);
-        _overlayWindowService = new OverlayWindowService(settingsService, overlaySettings, _mediaSessionService, _lyricsLookupService);
+        _lyricsSynchronizationService = new LyricsSynchronizationService(_mediaSessionService, _lyricsLookupService, overlaySettings);
+        _overlayWindowService = new OverlayWindowService(
+            settingsService,
+            overlaySettings,
+            _mediaSessionService,
+            _lyricsLookupService,
+            _lyricsSynchronizationService);
         var mainViewModel = new MainViewModel(_overlayWindowService, overlaySettings, _mediaSessionService, _lyricsLookupService);
         var mainWindow = new MainWindow
         {
@@ -58,6 +65,7 @@ public partial class App : Application
         }
 
         _overlayWindowService?.Shutdown();
+        _lyricsSynchronizationService?.Dispose();
         _lyricsLookupService?.Dispose();
         _lyricsHttpClient?.Dispose();
         if (_mediaSessionService is not null)
