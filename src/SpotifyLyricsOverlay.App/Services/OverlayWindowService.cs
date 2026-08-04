@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using SpotifyLyricsOverlay.App.Models;
+using SpotifyLyricsOverlay.App.Services.Lyrics;
 using SpotifyLyricsOverlay.App.Services.Media;
 using SpotifyLyricsOverlay.App.ViewModels;
 using SpotifyLyricsOverlay.App.Views;
@@ -15,6 +16,7 @@ public sealed class OverlayWindowService : IOverlayWindowService
     private readonly ISettingsService _settingsService;
     private readonly OverlaySettingsViewModel _settings;
     private readonly IMediaSessionService _mediaSessionService;
+    private readonly ILyricsLookupService _lyricsLookupService;
     private LyricsOverlayWindow? _overlayWindow;
     private LyricsOverlayViewModel? _overlayViewModel;
     private bool _isShuttingDown;
@@ -23,11 +25,13 @@ public sealed class OverlayWindowService : IOverlayWindowService
     public OverlayWindowService(
         ISettingsService settingsService,
         OverlaySettingsViewModel settings,
-        IMediaSessionService mediaSessionService)
+        IMediaSessionService mediaSessionService,
+        ILyricsLookupService lyricsLookupService)
     {
         _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _mediaSessionService = mediaSessionService ?? throw new ArgumentNullException(nameof(mediaSessionService));
+        _lyricsLookupService = lyricsLookupService ?? throw new ArgumentNullException(nameof(lyricsLookupService));
     }
 
     public event EventHandler? VisibilityChanged;
@@ -122,7 +126,7 @@ public sealed class OverlayWindowService : IOverlayWindowService
         }
 
         _isShuttingDown = false;
-        _overlayViewModel = new LyricsOverlayViewModel(this, _settings, _mediaSessionService);
+        _overlayViewModel = new LyricsOverlayViewModel(this, _settings, _mediaSessionService, _lyricsLookupService);
         _overlayWindow = new LyricsOverlayWindow
         {
             DataContext = _overlayViewModel

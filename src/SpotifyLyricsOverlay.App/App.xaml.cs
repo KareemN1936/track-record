@@ -1,5 +1,8 @@
+using System.Diagnostics;
+using System.Net.Http;
 using System.Windows;
 using SpotifyLyricsOverlay.App.Services;
+using SpotifyLyricsOverlay.App.Services.Lyrics;
 using SpotifyLyricsOverlay.App.Services.Media;
 using SpotifyLyricsOverlay.App.ViewModels;
 using SpotifyLyricsOverlay.App.Views;
@@ -10,6 +13,8 @@ public partial class App : Application
 {
     private OverlayWindowService? _overlayWindowService;
     private SpotifyMediaSessionService? _mediaSessionService;
+    private LyricsLookupService? _lyricsLookupService;
+    private HttpClient? _lyricsHttpClient;
     private CancellationTokenSource? _startupCancellationTokenSource;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -20,8 +25,11 @@ public partial class App : Application
         var appSettings = settingsService.Load();
         var overlaySettings = new OverlaySettingsViewModel(appSettings);
         _mediaSessionService = new SpotifyMediaSessionService(Dispatcher);
-        _overlayWindowService = new OverlayWindowService(settingsService, overlaySettings, _mediaSessionService);
-        var mainViewModel = new MainViewModel(_overlayWindowService, overlaySettings, _mediaSessionService);
+        _lyricsHttpClient = CreateLyricsHttpClient();
+        var lyricsProvider = new LrcLibLyricsProvider(_lyricsHttpClient);
+        _lyricsLookupService = new LyricsLookupService(_mediaSessionService, lyricsProvider);
+        _overlayWindowService = new OverlayWindowService(settingsService, overlaySettings, _mediaSessionService, _lyricsLookupService);
+        var mainViewModel = new MainViewModel(_overlayWindowService, overlaySettings, _mediaSessionService, _lyricsLookupService);
         var mainWindow = new MainWindow
         {
             DataContext = mainViewModel
@@ -50,6 +58,8 @@ public partial class App : Application
         }
 
         _overlayWindowService?.Shutdown();
+        _lyricsLookupService?.Dispose();
+        _lyricsHttpClient?.Dispose();
         if (_mediaSessionService is not null)
         {
             await _mediaSessionService.DisposeAsync();
@@ -72,6 +82,19 @@ public partial class App : Application
         }
         catch (OperationCanceledException)
         {
+            Debug.WriteLine("Spotify media session startup was canceled.");
         }
+    }
+
+    private static HttpClient CreateLyricsHttpClient()
+    {
+        var httpClient = new HttpClient
+        {
+            BaseAddress = new Uri("https://lrclib.net/"),
+            Timeout = TimeSpan.FromSeconds(20)
+        };
+        httpClient.DefaultRequestHeaders.UserAgent.ParseAdd(
+            "SpotifyLyricsOverlay/0.1 (+https://github.com/KareemN1936/Spotify-Lyrics-Overlay)");
+        return httpClient;
     }
 }

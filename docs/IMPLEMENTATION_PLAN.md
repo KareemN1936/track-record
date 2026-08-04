@@ -20,11 +20,13 @@ Notes: Main window displays Spotify connection, track, artist, album, playback s
 
 ## Stage 4 - Lyrics Provider
 
-Status: In progress
+Status: Completed
+
+Notes: Implemented LRCLIB provider with exact lookup, normalized fallback, search fallback, long-lived HttpClient, User-Agent, timeout, cancellation, and UI lyric status updates. Live runtime verification loaded synchronized lyrics for the detected Spotify track.
 
 ## Stage 5 - LRC Parsing
 
-Status: Not started
+Status: In progress
 
 ## Stage 6 - Lyrics Synchronization
 

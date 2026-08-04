@@ -6,6 +6,7 @@ using System.Windows.Threading;
 using SpotifyLyricsOverlay.App.Helpers;
 using SpotifyLyricsOverlay.App.Models;
 using SpotifyLyricsOverlay.App.Services;
+using SpotifyLyricsOverlay.App.Services.Lyrics;
 using SpotifyLyricsOverlay.App.Services.Media;
 
 namespace SpotifyLyricsOverlay.App.ViewModels;
@@ -14,6 +15,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 {
     private readonly IOverlayWindowService _overlayWindowService;
     private readonly IMediaSessionService _mediaSessionService;
+    private readonly ILyricsLookupService _lyricsLookupService;
     private readonly DispatcherTimer _positionDisplayTimer;
     private readonly Stopwatch _positionStopwatch = new();
     private TrackInfo _currentTrack = TrackInfo.SpotifyNotDetected;
@@ -22,17 +24,20 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public MainViewModel(
         IOverlayWindowService overlayWindowService,
         OverlaySettingsViewModel overlaySettings,
-        IMediaSessionService mediaSessionService)
+        IMediaSessionService mediaSessionService,
+        ILyricsLookupService lyricsLookupService)
     {
         _overlayWindowService = overlayWindowService ?? throw new ArgumentNullException(nameof(overlayWindowService));
         OverlaySettings = overlaySettings ?? throw new ArgumentNullException(nameof(overlaySettings));
         _mediaSessionService = mediaSessionService ?? throw new ArgumentNullException(nameof(mediaSessionService));
+        _lyricsLookupService = lyricsLookupService ?? throw new ArgumentNullException(nameof(lyricsLookupService));
         _currentTrack = _mediaSessionService.CurrentTrack ?? TrackInfo.SpotifyNotDetected;
 
         _overlayWindowService.VisibilityChanged += OnOverlayVisibilityChanged;
         _mediaSessionService.TrackChanged += OnTrackChanged;
         _mediaSessionService.PlaybackStateChanged += OnPlaybackStateChanged;
         _mediaSessionService.PositionChanged += OnPositionChanged;
+        _lyricsLookupService.LyricsChanged += OnLyricsChanged;
 
         ToggleOverlayCommand = new RelayCommand(_ => ToggleOverlay());
         ResetOverlayLayoutCommand = new RelayCommand(_ => _overlayWindowService.ResetLayout());
@@ -72,9 +77,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     public string DurationText => _currentTrack.Duration > TimeSpan.Zero ? FormatTime(_currentTrack.Duration) : "--:--";
 
-    public string LyricsAvailabilityStatus => _currentTrack.HasTrackMetadata
-        ? "Searching for lyrics..."
-        : "Lyrics unavailable until Spotify playback is detected.";
+    public string LyricsAvailabilityStatus => FormatLyricsStatus(_lyricsLookupService.CurrentStatus);
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -84,6 +87,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _mediaSessionService.TrackChanged -= OnTrackChanged;
         _mediaSessionService.PlaybackStateChanged -= OnPlaybackStateChanged;
         _mediaSessionService.PositionChanged -= OnPositionChanged;
+        _lyricsLookupService.LyricsChanged -= OnLyricsChanged;
         _positionDisplayTimer.Tick -= OnPositionDisplayTimerTick;
         _positionDisplayTimer.Stop();
     }
@@ -161,6 +165,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         }
     }
 
+    private void OnLyricsChanged(object? sender, LyricsChangedEventArgs e)
+    {
+        OnPropertyChanged(nameof(LyricsAvailabilityStatus));
+    }
+
     private TimeSpan GetEstimatedPosition()
     {
         if (_currentTrack.PlaybackStatus != PlaybackStatus.Playing)
@@ -193,6 +202,22 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         return value.TotalHours >= 1
             ? value.ToString(@"h\:mm\:ss")
             : value.ToString(@"m\:ss");
+    }
+
+    private static string FormatLyricsStatus(LyricsLookupStatus status)
+    {
+        return status switch
+        {
+            LyricsLookupStatus.Idle => "Lyrics idle.",
+            LyricsLookupStatus.Searching => "Searching for lyrics...",
+            LyricsLookupStatus.SynchronizedLyricsLoaded => "Synchronized lyrics loaded.",
+            LyricsLookupStatus.PlainLyricsLoaded => "Plain lyrics loaded.",
+            LyricsLookupStatus.Unavailable => "Lyrics unavailable.",
+            LyricsLookupStatus.NetworkUnavailable => "Lyrics provider unavailable.",
+            LyricsLookupStatus.RateLimited => "Lyrics provider rate-limited.",
+            LyricsLookupStatus.Error => "Lyrics lookup failed.",
+            _ => "Lyrics status unknown."
+        };
     }
 
     private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
