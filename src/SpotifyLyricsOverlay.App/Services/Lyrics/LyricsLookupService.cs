@@ -71,9 +71,7 @@ public sealed class LyricsLookupService : ILyricsLookupService
             var cachedResult = _lyricsCacheService.TryGet(track);
             if (cachedResult is not null)
             {
-                PublishIfCurrent(generation, cachedResult.HasSynchronizedLyrics
-                    ? LyricsLookupStatus.SynchronizedLyricsLoaded
-                    : LyricsLookupStatus.PlainLyricsLoaded, cachedResult);
+                PublishIfCurrent(generation, LyricsLookupStatus.UsingCachedLyrics, cachedResult);
                 return;
             }
 

@@ -13,9 +13,8 @@ public sealed class LyricsSynchronizationService : ILyricsSynchronizationService
     private readonly ILyricsLookupService _lyricsLookupService;
     private readonly OverlaySettingsViewModel _settings;
     private readonly DispatcherTimer _updateTimer;
-    private readonly Stopwatch _positionStopwatch = new();
+    private readonly PlaybackPositionEstimator _positionEstimator = new();
     private IReadOnlyList<LyricLine> _synchronizedLines = [];
-    private TimeSpan _lastReportedPosition;
     private PlaybackStatus _playbackStatus = PlaybackStatus.Unknown;
 
     public LyricsSynchronizationService(
@@ -71,16 +70,15 @@ public sealed class LyricsSynchronizationService : ILyricsSynchronizationService
             return;
         }
 
-        RestartStopwatchIfPlaying();
+        _positionEstimator.ReportPlaybackStatus(_playbackStatus);
         _updateTimer.Start();
         UpdateCurrentLines();
     }
 
     private void OnTrackChanged(object? sender, TrackInfo track)
     {
-        _lastReportedPosition = track.Position;
         _playbackStatus = track.PlaybackStatus;
-        RestartStopwatchIfPlaying();
+        _positionEstimator.Reset(track.Position, track.PlaybackStatus);
         _synchronizedLines = [];
 
         if (!track.HasTrackMetadata)
@@ -95,14 +93,13 @@ public sealed class LyricsSynchronizationService : ILyricsSynchronizationService
     private void OnPlaybackStateChanged(object? sender, PlaybackStateChangedEventArgs e)
     {
         _playbackStatus = e.PlaybackStatus;
-        RestartStopwatchIfPlaying();
+        _positionEstimator.ReportPlaybackStatus(e.PlaybackStatus);
         UpdateCurrentLines();
     }
 
     private void OnPositionChanged(object? sender, PlaybackPositionChangedEventArgs e)
     {
-        _lastReportedPosition = e.Position;
-        RestartStopwatchIfPlaying();
+        _positionEstimator.ReportPosition(e.Position);
         UpdateCurrentLines();
     }
 
@@ -135,6 +132,7 @@ public sealed class LyricsSynchronizationService : ILyricsSynchronizationService
         var currentLine = e.Status switch
         {
             LyricsLookupStatus.Searching => "Searching for lyrics...",
+            LyricsLookupStatus.UsingCachedLyrics => "Using cached lyrics",
             LyricsLookupStatus.RateLimited => "Lyrics provider rate-limited",
             LyricsLookupStatus.NetworkUnavailable => "Lyrics provider unavailable",
             LyricsLookupStatus.Error => "Lyrics lookup failed",
@@ -171,20 +169,7 @@ public sealed class LyricsSynchronizationService : ILyricsSynchronizationService
 
     private TimeSpan GetEstimatedPosition()
     {
-        return _playbackStatus == PlaybackStatus.Playing
-            ? _lastReportedPosition + _positionStopwatch.Elapsed
-            : _lastReportedPosition;
-    }
-
-    private void RestartStopwatchIfPlaying()
-    {
-        if (_playbackStatus == PlaybackStatus.Playing)
-        {
-            _positionStopwatch.Restart();
-            return;
-        }
-
-        _positionStopwatch.Reset();
+        return _positionEstimator.EstimatedPosition;
     }
 
     private void Publish(string previousLine, string currentLine, string nextLine, bool isSynchronized)

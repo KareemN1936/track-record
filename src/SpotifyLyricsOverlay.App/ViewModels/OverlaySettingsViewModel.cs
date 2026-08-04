@@ -96,7 +96,13 @@ public sealed class OverlaySettingsViewModel : INotifyPropertyChanged
     public int VisibleLyricLines
     {
         get => _visibleLyricLines;
-        set => SetField(ref _visibleLyricLines, Math.Clamp(value, AppSettings.MinVisibleLyricLines, AppSettings.MaxVisibleLyricLines));
+        set
+        {
+            if (SetField(ref _visibleLyricLines, Math.Clamp(value, AppSettings.MinVisibleLyricLines, AppSettings.MaxVisibleLyricLines)))
+            {
+                OnPropertyChanged(nameof(VisibleLyricLinesDisplay));
+            }
+        }
     }
 
     public int SynchronizationOffsetMilliseconds
@@ -132,6 +138,8 @@ public sealed class OverlaySettingsViewModel : INotifyPropertyChanged
     public string OverlayOpacityPercentage => $"{Math.Round(OverlayOpacity * 100):0}%";
 
     public string CurrentLyricFontSizeDisplay => $"{CurrentLyricFontSize:0}";
+
+    public string VisibleLyricLinesDisplay => $"{VisibleLyricLines}";
 
     public string SynchronizationOffsetDisplay => $"{SynchronizationOffsetMilliseconds:+#;-#;0} ms";
 

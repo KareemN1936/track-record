@@ -2,6 +2,7 @@
 bin/
 obj/
 artifacts/
+publish/
 
 # Visual Studio
 .vs/
@@ -32,3 +33,7 @@ packages/
 
 # Logs
 *.log
+
+# Local application data
+settings.json
+cache/

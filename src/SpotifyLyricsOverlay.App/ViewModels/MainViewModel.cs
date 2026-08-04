@@ -255,6 +255,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             LyricsLookupStatus.Idle => "Lyrics idle.",
             LyricsLookupStatus.Searching => "Searching for lyrics...",
+            LyricsLookupStatus.UsingCachedLyrics => "Using cached lyrics.",
             LyricsLookupStatus.SynchronizedLyricsLoaded => "Synchronized lyrics loaded.",
             LyricsLookupStatus.PlainLyricsLoaded => "Plain lyrics loaded.",
             LyricsLookupStatus.Unavailable => "Lyrics unavailable.",

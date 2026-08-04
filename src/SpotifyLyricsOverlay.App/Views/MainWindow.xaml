@@ -198,6 +198,22 @@
                         ToolTip="Adjust lyrics timing"
                         Value="{Binding OverlaySettings.SynchronizationOffsetSliderValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
+                <TextBlock Margin="0,18,0,6"
+                           FontSize="13"
+                           Foreground="#3D444D">
+                    <Run Text="Visible lyric lines: " />
+                    <Run Text="{Binding OverlaySettings.VisibleLyricLinesDisplay, Mode=OneWay}" />
+                </TextBlock>
+                <Slider Minimum="{x:Static models:AppSettings.MinVisibleLyricLines}"
+                        Maximum="{x:Static models:AppSettings.MaxVisibleLyricLines}"
+                        AutomationProperties.Name="Visible lyric lines"
+                        AutomationProperties.HelpText="Adjusts how many lyric context lines the overlay displays."
+                        TickFrequency="1"
+                        IsMoveToPointEnabled="True"
+                        IsSnapToTickEnabled="True"
+                        ToolTip="Adjust visible lyric line count"
+                        Value="{Binding OverlaySettings.VisibleLyricLines, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
                 <WrapPanel Margin="0,18,0,0">
                     <CheckBox Margin="0,0,18,8"
                               Content="Always on top"

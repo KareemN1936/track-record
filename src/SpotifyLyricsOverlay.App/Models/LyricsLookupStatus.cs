@@ -4,6 +4,7 @@ public enum LyricsLookupStatus
 {
     Idle,
     Searching,
+    UsingCachedLyrics,
     SynchronizedLyricsLoaded,
     PlainLyricsLoaded,
     Unavailable,

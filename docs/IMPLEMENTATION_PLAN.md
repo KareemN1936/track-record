@@ -88,4 +88,4 @@ Notes: Added release metadata and a self-contained Windows x64 folder publish pr
 
 Status: Completed
 
-Notes: Added architecture and user guide documentation, refreshed README links and project structure, and aligned final documentation with current behavior.
+Notes: Added architecture, user guide, testing, troubleshooting, and privacy documentation, refreshed README links and project structure, and aligned final documentation with current behavior.
