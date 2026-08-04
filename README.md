@@ -11,7 +11,7 @@ The current version contains the application foundation, a functional overlay, S
 Screenshots are not committed yet. Planned screenshot slots for release notes:
 
 - Main control window showing Spotify metadata, lyric status, overlay settings, and diagnostics.
-- Floating always-on-top lyrics overlay with previous/current/next lyric lines.
+- Floating always-on-top lyrics overlay with album artwork, playback controls, and previous/current/next lyric lines.
 
 ## Features
 
@@ -20,6 +20,7 @@ Screenshots are not committed yet. Planned screenshot slots for release notes:
 - Retrieves synchronized and plain lyrics from LRCLIB.
 - Parses LRC lyrics and synchronizes previous/current/next lyric lines with playback.
 - Provides a movable, resizable, transparent-capable, always-on-top overlay.
+- Shows current track artwork and compact previous/play-pause/next controls in the overlay header.
 - Supports opacity, font size, visible-line count, timing offset, always-on-top, lock-position, click-through, and start-minimized settings.
 - Persists overlay layout and appearance.
 - Caches lyric results locally and supports clearing the cache.
@@ -240,7 +241,7 @@ The overlay selects previous, current, and next lyric lines from parsed LRC data
 
 Click-through mode lets mouse input pass to windows underneath the overlay. Use `Ctrl+Alt+K` to disable it again.
 
-The overlay can also be dragged by its background, resized from the bottom-right handle, hidden with its `Hide` button, and hidden with `Esc` when focused.
+The overlay can also be dragged by its background, resized from the bottom-right handle, hidden with its `X` button, and hidden with `Esc` when focused. The overlay header includes album artwork, song title, artist, previous-track, play/pause, and next-track buttons when Spotify exposes those controls through Windows media sessions.
 
 ## Tray Lifecycle
 

@@ -31,9 +31,13 @@ public sealed class LyricsOverlayViewModel : INotifyPropertyChanged, IDisposable
         _lyricsSynchronizationService = lyricsSynchronizationService ?? throw new ArgumentNullException(nameof(lyricsSynchronizationService));
         _currentTrack = _mediaSessionService.CurrentTrack ?? TrackInfo.SpotifyNotDetected;
         _mediaSessionService.TrackChanged += OnTrackChanged;
+        _mediaSessionService.PlaybackStateChanged += OnPlaybackStateChanged;
         _lyricsLookupService.LyricsChanged += OnLyricsChanged;
         _lyricsSynchronizationService.LinesChanged += OnSynchronizedLinesChanged;
         HideOverlayCommand = new RelayCommand(_ => _overlayWindowService.Hide());
+        TogglePlayPauseCommand = new RelayCommand(_ => _ = _mediaSessionService.TogglePlayPauseAsync(CancellationToken.None));
+        SkipNextCommand = new RelayCommand(_ => _ = _mediaSessionService.SkipNextAsync(CancellationToken.None));
+        SkipPreviousCommand = new RelayCommand(_ => _ = _mediaSessionService.SkipPreviousAsync(CancellationToken.None));
     }
 
     public string PreviousLine => _lyricsSynchronizationService.PreviousLine;
@@ -46,15 +50,28 @@ public sealed class LyricsOverlayViewModel : INotifyPropertyChanged, IDisposable
 
     public string ArtistName => _currentTrack.Artist;
 
+    public byte[]? ArtworkBytes => _currentTrack.ArtworkBytes;
+
+    public string TogglePlayPauseText => _currentTrack.PlaybackStatus == PlaybackStatus.Playing ? "Pause" : "Play";
+
+    public string TogglePlayPauseGlyph => _currentTrack.PlaybackStatus == PlaybackStatus.Playing ? "⏸" : "▶";
+
     public OverlaySettingsViewModel Settings { get; }
 
     public ICommand HideOverlayCommand { get; }
+
+    public ICommand TogglePlayPauseCommand { get; }
+
+    public ICommand SkipNextCommand { get; }
+
+    public ICommand SkipPreviousCommand { get; }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public void Dispose()
     {
         _mediaSessionService.TrackChanged -= OnTrackChanged;
+        _mediaSessionService.PlaybackStateChanged -= OnPlaybackStateChanged;
         _lyricsLookupService.LyricsChanged -= OnLyricsChanged;
         _lyricsSynchronizationService.LinesChanged -= OnSynchronizedLinesChanged;
     }
@@ -64,6 +81,27 @@ public sealed class LyricsOverlayViewModel : INotifyPropertyChanged, IDisposable
         _currentTrack = track;
         OnPropertyChanged(nameof(TrackTitle));
         OnPropertyChanged(nameof(ArtistName));
+        OnPropertyChanged(nameof(ArtworkBytes));
+        OnPropertyChanged(nameof(TogglePlayPauseText));
+        OnPropertyChanged(nameof(TogglePlayPauseGlyph));
+    }
+
+    private void OnPlaybackStateChanged(object? sender, PlaybackStateChangedEventArgs e)
+    {
+        _currentTrack = new TrackInfo
+        {
+            Title = _currentTrack.Title,
+            Artist = _currentTrack.Artist,
+            Album = _currentTrack.Album,
+            Duration = _currentTrack.Duration,
+            Position = _currentTrack.Position,
+            PlaybackStatus = e.PlaybackStatus,
+            ArtworkBytes = _currentTrack.ArtworkBytes,
+            SourceApplicationIdentifier = _currentTrack.SourceApplicationIdentifier,
+            TrackIdentityKey = _currentTrack.TrackIdentityKey
+        };
+        OnPropertyChanged(nameof(TogglePlayPauseText));
+        OnPropertyChanged(nameof(TogglePlayPauseGlyph));
     }
 
     private void OnLyricsChanged(object? sender, LyricsChangedEventArgs e)

@@ -15,6 +15,8 @@ The main control window shows Spotify connection state, track metadata, playback
 - `Show Lyrics` opens the floating lyrics overlay.
 - `Hide Lyrics` hides the overlay without closing the app.
 - The overlay `Hide` button also hides the overlay.
+- The overlay header shows album artwork when Spotify provides it.
+- Use the overlay previous, play/pause, and next buttons to control Spotify when those actions are available.
 - Drag the overlay background to move it.
 - Drag the bottom-right handle to resize it.
 - Press `Esc` while the overlay has focus to hide it.

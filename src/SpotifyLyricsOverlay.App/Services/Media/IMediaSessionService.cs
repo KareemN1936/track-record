@@ -17,4 +17,10 @@ public interface IMediaSessionService : IAsyncDisposable
     Task StartAsync(CancellationToken cancellationToken);
 
     Task RefreshAsync(CancellationToken cancellationToken);
+
+    Task TogglePlayPauseAsync(CancellationToken cancellationToken);
+
+    Task SkipNextAsync(CancellationToken cancellationToken);
+
+    Task SkipPreviousAsync(CancellationToken cancellationToken);
 }

@@ -30,6 +30,8 @@ public sealed class TrackInfo
 
     public PlaybackStatus PlaybackStatus { get; init; } = PlaybackStatus.Unknown;
 
+    public byte[]? ArtworkBytes { get; init; }
+
     public string SourceApplicationIdentifier { get; init; } = string.Empty;
 
     public string TrackIdentityKey { get; init; } = string.Empty;

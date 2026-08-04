@@ -44,6 +44,8 @@ The service also applies persisted layout settings, validates restored positions
 - `LyricsLookupService` for track-based lyric lookup
 - `LyricsSynchronizationService` for current-line selection
 
+The same media-session service also exposes transport controls for previous track, play/pause, and next track. The overlay view model binds those commands into the compact player header without automating Spotify's UI.
+
 `LyricsLookupService` checks `LyricsCacheService` before contacting LRCLIB. Synchronized LRC results are parsed by `LrcParser`; `SynchronizedLyricSelector` chooses previous/current/next lines using playback position and the user offset.
 
 ## Local Data

@@ -177,6 +177,21 @@ public sealed class LyricsLookupServiceTests : IDisposable
             return Task.CompletedTask;
         }
 
+        public Task TogglePlayPauseAsync(CancellationToken cancellationToken)
+        {
+            return Task.CompletedTask;
+        }
+
+        public Task SkipNextAsync(CancellationToken cancellationToken)
+        {
+            return Task.CompletedTask;
+        }
+
+        public Task SkipPreviousAsync(CancellationToken cancellationToken)
+        {
+            return Task.CompletedTask;
+        }
+
         public ValueTask DisposeAsync()
         {
             return ValueTask.CompletedTask;

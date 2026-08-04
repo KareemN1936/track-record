@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows.Threading;
 using SpotifyLyricsOverlay.App.Models;
 using Windows.Media.Control;
+using Windows.Storage.Streams;
 
 namespace SpotifyLyricsOverlay.App.Services.Media;
 
@@ -113,6 +114,67 @@ public sealed class SpotifyMediaSessionService : IMediaSessionService
         return ValueTask.CompletedTask;
     }
 
+    public async Task TogglePlayPauseAsync(CancellationToken cancellationToken)
+    {
+        var session = _spotifySession;
+        if (session is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var playbackStatus = GetPlaybackStatus(session);
+            if (playbackStatus == PlaybackStatus.Playing)
+            {
+                await session.TryPauseAsync();
+                return;
+            }
+
+            await session.TryPlayAsync();
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException)
+        {
+            Debug.WriteLine($"Could not toggle Spotify playback. {ex.Message}");
+        }
+    }
+
+    public async Task SkipNextAsync(CancellationToken cancellationToken)
+    {
+        var session = _spotifySession;
+        if (session is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await session.TrySkipNextAsync();
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException)
+        {
+            Debug.WriteLine($"Could not skip to next Spotify track. {ex.Message}");
+        }
+    }
+
+    public async Task SkipPreviousAsync(CancellationToken cancellationToken)
+    {
+        var session = _spotifySession;
+        if (session is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await session.TrySkipPreviousAsync();
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException)
+        {
+            Debug.WriteLine($"Could not skip to previous Spotify track. {ex.Message}");
+        }
+    }
+
     private GlobalSystemMediaTransportControlsSession? FindSpotifySession(GlobalSystemMediaTransportControlsSessionManager sessionManager)
     {
         var currentSession = sessionManager.GetCurrentSession();
@@ -179,6 +241,7 @@ public sealed class SpotifyMediaSessionService : IMediaSessionService
             var title = mediaProperties.Title?.Trim() ?? string.Empty;
             var artist = mediaProperties.Artist?.Trim() ?? string.Empty;
             var album = mediaProperties.AlbumTitle?.Trim() ?? string.Empty;
+            var artworkBytes = await ReadThumbnailBytesAsync(mediaProperties.Thumbnail, cancellationToken);
 
             if (string.IsNullOrWhiteSpace(title) && string.IsNullOrWhiteSpace(artist))
             {
@@ -194,6 +257,7 @@ public sealed class SpotifyMediaSessionService : IMediaSessionService
                 Duration = timeline.Duration,
                 Position = timeline.Position,
                 PlaybackStatus = playbackStatus,
+                ArtworkBytes = artworkBytes,
                 SourceApplicationIdentifier = sourceIdentifier,
                 TrackIdentityKey = CreateTrackIdentityKey(sourceIdentifier, title, artist, album, timeline.Duration)
             };
@@ -289,6 +353,7 @@ public sealed class SpotifyMediaSessionService : IMediaSessionService
                 Duration = timeline.Duration,
                 Position = timeline.Position,
                 PlaybackStatus = playbackStatus,
+                ArtworkBytes = CurrentTrack.ArtworkBytes,
                 SourceApplicationIdentifier = CurrentTrack.SourceApplicationIdentifier,
                 TrackIdentityKey = CurrentTrack.TrackIdentityKey
             };
@@ -310,6 +375,41 @@ public sealed class SpotifyMediaSessionService : IMediaSessionService
         }
 
         _dispatcher.BeginInvoke(action);
+    }
+
+    private static async Task<byte[]?> ReadThumbnailBytesAsync(
+        IRandomAccessStreamReference? thumbnail,
+        CancellationToken cancellationToken)
+    {
+        if (thumbnail is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            using var randomAccessStream = await thumbnail.OpenReadAsync();
+            cancellationToken.ThrowIfCancellationRequested();
+            if (randomAccessStream.Size == 0 || randomAccessStream.Size > 10 * 1024 * 1024)
+            {
+                return null;
+            }
+
+            using var inputStream = randomAccessStream.GetInputStreamAt(0);
+            using var dataReader = new DataReader(inputStream);
+            var bytesToRead = (uint)randomAccessStream.Size;
+            await dataReader.LoadAsync(bytesToRead);
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var bytes = new byte[bytesToRead];
+            dataReader.ReadBytes(bytes);
+            return bytes;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException or IOException)
+        {
+            Debug.WriteLine($"Could not read Spotify artwork thumbnail. {ex.Message}");
+            return null;
+        }
     }
 
     private async void OnSessionsChanged(
@@ -419,6 +519,7 @@ file static class TrackInfoExtensions
             Duration = duration,
             Position = position,
             PlaybackStatus = playbackStatus,
+            ArtworkBytes = track.ArtworkBytes,
             SourceApplicationIdentifier = sourceApplicationIdentifier,
             TrackIdentityKey = track.TrackIdentityKey
         };
