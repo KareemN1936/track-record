@@ -204,8 +204,8 @@
                     <Run Text="Visible lyric lines: " />
                     <Run Text="{Binding OverlaySettings.VisibleLyricLinesDisplay, Mode=OneWay}" />
                 </TextBlock>
-                <Slider Minimum="{x:Static models:AppSettings.MinVisibleLyricLines}"
-                        Maximum="{x:Static models:AppSettings.MaxVisibleLyricLines}"
+                <Slider Minimum="1"
+                        Maximum="5"
                         AutomationProperties.Name="Visible lyric lines"
                         AutomationProperties.HelpText="Adjusts how many lyric context lines the overlay displays."
                         TickFrequency="1"
