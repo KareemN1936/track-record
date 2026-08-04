@@ -4,7 +4,7 @@ SpotifyLyricsOverlay is an independent Windows companion application designed to
 
 ## Current Development Status
 
-The current version only contains the application foundation. It provides a buildable Windows-only WPF shell, a main window, and a minimal view model structure for future development. Spotify detection, lyrics retrieval, synchronization, global shortcuts, system-tray behavior, and the final overlay are not implemented yet.
+The current version contains the application foundation and the first functional placeholder overlay. It provides a main control window, a reusable floating lyrics overlay window, always-on-top behavior, dragging, show and hide controls, and placeholder lyric content. Spotify detection, lyrics retrieval, synchronization, global shortcuts, system-tray behavior, and the final polished overlay are not implemented yet.
 
 ## Planned Core Features
 
@@ -47,9 +47,17 @@ dotnet run --project src/SpotifyLyricsOverlay.App/SpotifyLyricsOverlay.App.cspro
 SpotifyLyricsOverlay/
 ├── src/
 │   └── SpotifyLyricsOverlay.App/
+│       ├── Helpers/
+│       │   └── RelayCommand.cs
+│       ├── Services/
+│       │   ├── IOverlayWindowService.cs
+│       │   └── OverlayWindowService.cs
 │       ├── ViewModels/
+│       │   ├── LyricsOverlayViewModel.cs
 │       │   └── MainViewModel.cs
 │       ├── Views/
+│       │   ├── LyricsOverlayWindow.xaml
+│       │   ├── LyricsOverlayWindow.xaml.cs
 │       │   ├── MainWindow.xaml
 │       │   └── MainWindow.xaml.cs
 │       ├── App.xaml
@@ -61,7 +69,7 @@ SpotifyLyricsOverlay/
 └── README.md
 ```
 
-The `Models`, `Services`, and `Helpers` folders are reserved for future stages and will be added when they contain real source files.
+The `Models` folder is reserved for a future stage and will be added when it contains real source files.
 
 ## Spotify Affiliation
 

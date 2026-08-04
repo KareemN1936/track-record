@@ -32,11 +32,11 @@
                         Width="140"
                         Height="36"
                         HorizontalAlignment="Left"
-                        Content="Show Lyrics"
-                        IsEnabled="False" />
+                        Command="{Binding ToggleOverlayCommand}"
+                        Content="{Binding OverlayButtonText}" />
 
                 <TextBlock Margin="0,18,0,0"
-                           Text="Spotify integration will be added in a later stage."
+                           Text="The floating overlay currently uses placeholder lyrics. Spotify integration will be added in a later stage."
                            FontSize="13"
                            Foreground="#59636E"
                            TextWrapping="Wrap" />
