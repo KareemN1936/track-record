@@ -62,11 +62,13 @@ Notes: Expanded automated coverage for settings loading/saving, malformed settin
 
 ## Stage 11 - UI Polish And Accessibility
 
-Status: In progress
+Status: Completed
+
+Notes: Added smaller UI copy corrections, scroll-safe main-window layout, tooltips, automation help text, overlay accessibility metadata, and Escape-to-hide keyboard behavior.
 
 ## Stage 12 - Diagnostics And Error States
 
-Status: Not started
+Status: In progress
 
 ## Stage 13 - Continuous Integration
 

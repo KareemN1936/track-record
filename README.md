@@ -4,7 +4,7 @@ SpotifyLyricsOverlay is an independent Windows companion application designed to
 
 ## Current Development Status
 
-The current version contains the application foundation, a functional overlay, Spotify Desktop media-session detection, LRCLIB lyric lookup, LRC parsing, synchronized lyric line selection, global overlay shortcuts, notification-area lifecycle support, and resilient local lyrics caching. It provides a main control window, a reusable always-on-top lyrics overlay, overlay dragging, bottom-right resizing, adjustable opacity, adjustable current lyric font size, persistent overlay position, persistent overlay size, persistent appearance settings, safe fallback for invalid settings, a reset-layout control, live Spotify metadata from Windows media sessions, synchronized/plain lyric retrieval, parsed lyric text, previous/current/next synchronized lyric display, click-through mode, lock-position mode, global hotkeys, close-to-tray behavior, start-minimized support, a tray menu, cache status display, and a clear-cache control. The final polished overlay is not implemented yet.
+The current version contains the application foundation, a functional overlay, Spotify Desktop media-session detection, LRCLIB lyric lookup, LRC parsing, synchronized lyric line selection, global overlay shortcuts, notification-area lifecycle support, resilient local lyrics caching, and accessibility-focused UI refinements. It provides a main control window, a reusable always-on-top lyrics overlay, overlay dragging, bottom-right resizing, adjustable opacity, adjustable current lyric font size, persistent overlay position, persistent overlay size, persistent appearance settings, safe fallback for invalid settings, a reset-layout control, live Spotify metadata from Windows media sessions, synchronized/plain lyric retrieval, parsed lyric text, previous/current/next synchronized lyric display, click-through mode, lock-position mode, global hotkeys, close-to-tray behavior, start-minimized support, a tray menu, cache status display, a clear-cache control, keyboard-friendly overlay hiding, tooltips, and automation metadata.
 
 Settings are stored for the current Windows user under the local application-data folder:
 
@@ -157,6 +157,10 @@ Click-through mode lets mouse input pass to windows underneath the overlay. Use 
 ## Tray Lifecycle
 
 Closing the main control window hides it to the Windows notification area. Use the tray menu to show or hide lyrics, reopen the control window, pause or resume overlay updates, open settings, or exit the app. The explicit Exit action shuts down the overlay, media subscriptions, hotkeys, lyric services, settings persistence, and tray resources.
+
+## Accessibility And Input
+
+The control window uses labeled sliders, tooltips, and automation metadata for key controls. The overlay hide button is keyboard-focusable, and the overlay can be hidden with `Esc` when it has keyboard focus.
 
 ## Spotify Affiliation
 

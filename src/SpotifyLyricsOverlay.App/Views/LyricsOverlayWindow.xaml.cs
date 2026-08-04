@@ -42,6 +42,19 @@ public partial class LyricsOverlayWindow : Window
             AppSettings.DefaultOverlayHeight);
     }
 
+    private void OnWindowKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape
+            || DataContext is not LyricsOverlayViewModel viewModel
+            || !viewModel.HideOverlayCommand.CanExecute(null))
+        {
+            return;
+        }
+
+        viewModel.HideOverlayCommand.Execute(null);
+        e.Handled = true;
+    }
+
     private static bool IsInteractiveInput(DependencyObject? source)
     {
         while (source is not null)

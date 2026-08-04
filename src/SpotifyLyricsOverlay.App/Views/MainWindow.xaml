@@ -7,13 +7,15 @@
         Height="780"
         MinWidth="480"
         MinHeight="700"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
     <Grid Background="#F7F8FA">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
         <Border MaxWidth="560"
                 Margin="32"
                 Padding="28"
                 HorizontalAlignment="Center"
-                VerticalAlignment="Center"
                 Background="White"
                 BorderBrush="#DADDE3"
                 BorderThickness="1"
@@ -33,11 +35,14 @@
                         Width="140"
                         Height="36"
                         HorizontalAlignment="Left"
+                        AutomationProperties.Name="Show or hide lyrics overlay"
+                        AutomationProperties.HelpText="Opens or hides the floating lyrics overlay window."
                         Command="{Binding ToggleOverlayCommand}"
-                        Content="{Binding OverlayButtonText}" />
+                        Content="{Binding OverlayButtonText}"
+                        ToolTip="Show or hide the floating lyrics overlay" />
 
                 <TextBlock Margin="0,18,0,0"
-                           Text="The floating overlay currently uses placeholder lyrics. Spotify integration will be added in a later stage."
+                           Text="The overlay displays synchronized lyrics when available and clear status text when lyrics cannot be loaded."
                            FontSize="13"
                            Foreground="#59636E"
                            TextWrapping="Wrap" />
@@ -155,8 +160,10 @@
                 <Slider Minimum="{x:Static models:AppSettings.MinOverlayOpacity}"
                         Maximum="{x:Static models:AppSettings.MaxOverlayOpacity}"
                         AutomationProperties.Name="Overlay opacity"
+                        AutomationProperties.HelpText="Adjusts the transparency of the lyrics overlay."
                         TickFrequency="0.05"
                         IsMoveToPointEnabled="True"
+                        ToolTip="Adjust overlay transparency"
                         Value="{Binding OverlaySettings.OverlayOpacity, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
                 <TextBlock Margin="0,18,0,6"
@@ -168,9 +175,11 @@
                 <Slider Minimum="{x:Static models:AppSettings.MinCurrentLyricFontSize}"
                         Maximum="{x:Static models:AppSettings.MaxCurrentLyricFontSize}"
                         AutomationProperties.Name="Current lyric font size"
+                        AutomationProperties.HelpText="Adjusts the size of the highlighted current lyric line."
                         TickFrequency="1"
                         IsMoveToPointEnabled="True"
                         IsSnapToTickEnabled="True"
+                        ToolTip="Adjust current lyric font size"
                         Value="{Binding OverlaySettings.CurrentLyricFontSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
                 <TextBlock Margin="0,18,0,6"
@@ -182,24 +191,34 @@
                 <Slider Minimum="0"
                         Maximum="10000"
                         AutomationProperties.Name="Lyrics synchronization offset"
+                        AutomationProperties.HelpText="Adjusts lyrics earlier or later relative to Spotify playback."
                         TickFrequency="100"
                         IsMoveToPointEnabled="True"
                         IsSnapToTickEnabled="True"
+                        ToolTip="Adjust lyrics timing"
                         Value="{Binding OverlaySettings.SynchronizationOffsetSliderValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
                 <WrapPanel Margin="0,18,0,0">
                     <CheckBox Margin="0,0,18,8"
                               Content="Always on top"
-                              IsChecked="{Binding OverlaySettings.IsAlwaysOnTop, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                              AutomationProperties.HelpText="Keeps the lyrics overlay above ordinary desktop windows."
+                              IsChecked="{Binding OverlaySettings.IsAlwaysOnTop, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                              ToolTip="Keep the overlay above ordinary windows" />
                     <CheckBox Margin="0,0,18,8"
                               Content="Lock position"
-                              IsChecked="{Binding OverlaySettings.IsOverlayPositionLocked, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                              AutomationProperties.HelpText="Prevents mouse dragging from moving the overlay."
+                              IsChecked="{Binding OverlaySettings.IsOverlayPositionLocked, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                              ToolTip="Prevent accidental overlay dragging" />
                     <CheckBox Margin="0,0,0,8"
                               Content="Click-through"
-                              IsChecked="{Binding OverlaySettings.IsClickThroughEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                              AutomationProperties.HelpText="Lets mouse clicks pass through the overlay to windows beneath it."
+                              IsChecked="{Binding OverlaySettings.IsClickThroughEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                              ToolTip="Allow clicks to pass through the overlay" />
                     <CheckBox Margin="18,0,0,8"
                               Content="Start minimized"
-                              IsChecked="{Binding OverlaySettings.StartMinimizedToTray, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                              AutomationProperties.HelpText="Starts the app with the control window hidden in the notification area."
+                              IsChecked="{Binding OverlaySettings.StartMinimizedToTray, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                              ToolTip="Start with the control window hidden in the tray" />
                 </WrapPanel>
 
                 <TextBlock Margin="0,8,0,0"
@@ -209,6 +228,7 @@
                            TextWrapping="Wrap" />
 
                 <TextBlock Margin="0,8,0,0"
+                           AutomationProperties.Name="Lyrics cache location"
                            Text="{Binding CacheLocation}"
                            FontSize="12"
                            Foreground="#59636E"
@@ -218,15 +238,22 @@
                             Orientation="Horizontal">
                     <Button MinWidth="170"
                             Height="36"
+                            AutomationProperties.Name="Reset overlay layout"
+                            AutomationProperties.HelpText="Restores overlay size, position, opacity, and lyric font size to defaults."
                             Command="{Binding ResetOverlayLayoutCommand}"
-                            Content="Reset Overlay Layout" />
+                            Content="Reset Overlay Layout"
+                            ToolTip="Restore overlay defaults" />
                     <Button Margin="12,0,0,0"
                             MinWidth="140"
                             Height="36"
+                            AutomationProperties.Name="Clear lyrics cache"
+                            AutomationProperties.HelpText="Deletes locally cached lyric responses."
                             Command="{Binding ClearLyricsCacheCommand}"
-                            Content="Clear Lyrics Cache" />
+                            Content="Clear Lyrics Cache"
+                            ToolTip="Delete cached lyrics" />
                 </StackPanel>
             </StackPanel>
         </Border>
+        </ScrollViewer>
     </Grid>
 </Window>
