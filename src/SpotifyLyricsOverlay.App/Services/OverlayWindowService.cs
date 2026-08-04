@@ -1,4 +1,6 @@
 using System.ComponentModel;
+using System.Windows;
+using SpotifyLyricsOverlay.App.Models;
 using SpotifyLyricsOverlay.App.ViewModels;
 using SpotifyLyricsOverlay.App.Views;
 
@@ -6,9 +8,21 @@ namespace SpotifyLyricsOverlay.App.Services;
 
 public sealed class OverlayWindowService : IOverlayWindowService
 {
+    private const double MinimumVisibleWidth = 100;
+    private const double MinimumVisibleHeight = 80;
+
+    private readonly ISettingsService _settingsService;
+    private readonly OverlaySettingsViewModel _settings;
     private LyricsOverlayWindow? _overlayWindow;
     private LyricsOverlayViewModel? _overlayViewModel;
     private bool _isShuttingDown;
+    private bool _isApplyingLayout;
+
+    public OverlayWindowService(ISettingsService settingsService, OverlaySettingsViewModel settings)
+    {
+        _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
+        _settings = settings ?? throw new ArgumentNullException(nameof(settings));
+    }
 
     public event EventHandler? VisibilityChanged;
 
@@ -36,10 +50,13 @@ public sealed class OverlayWindowService : IOverlayWindowService
     {
         if (_overlayWindow is null || !IsVisible)
         {
+            SaveSettings();
             return;
         }
 
+        CaptureWindowLayout();
         _overlayWindow.Hide();
+        SaveSettings();
         RaiseVisibilityChanged();
     }
 
@@ -54,14 +71,34 @@ public sealed class OverlayWindowService : IOverlayWindowService
         Show();
     }
 
-    public void Shutdown()
+    public void ResetLayout()
     {
-        _isShuttingDown = true;
+        _settings.ResetAppearance();
+        _settings.ResetLayout();
 
         if (_overlayWindow is not null)
         {
-            _overlayWindow.Closing -= OnOverlayWindowClosing;
-            _overlayWindow.Closed -= OnOverlayWindowClosed;
+            ApplySettingsLayout(_overlayWindow, forceCenter: true);
+            CaptureWindowLayout();
+        }
+
+        SaveSettings();
+    }
+
+    public void SaveSettings()
+    {
+        CaptureWindowLayout();
+        _settingsService.Save(_settings.ToModel());
+    }
+
+    public void Shutdown()
+    {
+        _isShuttingDown = true;
+        SaveSettings();
+
+        if (_overlayWindow is not null)
+        {
+            UnsubscribeWindowEvents(_overlayWindow);
             _overlayWindow.Close();
             _overlayWindow = null;
         }
@@ -78,14 +115,116 @@ public sealed class OverlayWindowService : IOverlayWindowService
         }
 
         _isShuttingDown = false;
-        _overlayViewModel = new LyricsOverlayViewModel(this);
+        _overlayViewModel = new LyricsOverlayViewModel(this, _settings);
         _overlayWindow = new LyricsOverlayWindow
         {
             DataContext = _overlayViewModel
         };
 
-        _overlayWindow.Closing += OnOverlayWindowClosing;
-        _overlayWindow.Closed += OnOverlayWindowClosed;
+        ApplySettingsLayout(_overlayWindow, forceCenter: false);
+        SubscribeWindowEvents(_overlayWindow);
+    }
+
+    private void ApplySettingsLayout(LyricsOverlayWindow window, bool forceCenter)
+    {
+        _isApplyingLayout = true;
+
+        try
+        {
+            window.Width = _settings.OverlayWidth;
+            window.Height = _settings.OverlayHeight;
+
+            if (!forceCenter && TryApplySavedPosition(window))
+            {
+                return;
+            }
+
+            CenterOnPrimaryScreen(window);
+        }
+        finally
+        {
+            _isApplyingLayout = false;
+        }
+    }
+
+    private bool TryApplySavedPosition(Window window)
+    {
+        if (!_settings.OverlayLeft.HasValue || !_settings.OverlayTop.HasValue)
+        {
+            return false;
+        }
+
+        var left = _settings.OverlayLeft.Value;
+        var top = _settings.OverlayTop.Value;
+        if (!double.IsFinite(left) || !double.IsFinite(top))
+        {
+            return false;
+        }
+
+        var candidateBounds = new Rect(left, top, window.Width, window.Height);
+        if (!HasUsableVirtualDesktopIntersection(candidateBounds))
+        {
+            return false;
+        }
+
+        window.WindowStartupLocation = WindowStartupLocation.Manual;
+        window.Left = left;
+        window.Top = top;
+        return true;
+    }
+
+    private static bool HasUsableVirtualDesktopIntersection(Rect windowBounds)
+    {
+        var virtualDesktopBounds = new Rect(
+            SystemParameters.VirtualScreenLeft,
+            SystemParameters.VirtualScreenTop,
+            SystemParameters.VirtualScreenWidth,
+            SystemParameters.VirtualScreenHeight);
+
+        var visibleBounds = Rect.Intersect(windowBounds, virtualDesktopBounds);
+        return !visibleBounds.IsEmpty
+            && visibleBounds.Width >= MinimumVisibleWidth
+            && visibleBounds.Height >= MinimumVisibleHeight;
+    }
+
+    private void CenterOnPrimaryScreen(Window window)
+    {
+        window.WindowStartupLocation = WindowStartupLocation.Manual;
+        window.Left = SystemParameters.WorkArea.Left + ((SystemParameters.WorkArea.Width - window.Width) / 2);
+        window.Top = SystemParameters.WorkArea.Top + ((SystemParameters.WorkArea.Height - window.Height) / 2);
+        CaptureWindowLayout(window);
+    }
+
+    private void CaptureWindowLayout()
+    {
+        if (_overlayWindow is not null)
+        {
+            CaptureWindowLayout(_overlayWindow);
+        }
+    }
+
+    private void CaptureWindowLayout(Window window)
+    {
+        _settings.OverlayWidth = window.Width;
+        _settings.OverlayHeight = window.Height;
+        _settings.OverlayLeft = window.Left;
+        _settings.OverlayTop = window.Top;
+    }
+
+    private void SubscribeWindowEvents(LyricsOverlayWindow window)
+    {
+        window.Closing += OnOverlayWindowClosing;
+        window.Closed += OnOverlayWindowClosed;
+        window.LocationChanged += OnOverlayWindowLocationChanged;
+        window.SizeChanged += OnOverlayWindowSizeChanged;
+    }
+
+    private void UnsubscribeWindowEvents(LyricsOverlayWindow window)
+    {
+        window.Closing -= OnOverlayWindowClosing;
+        window.Closed -= OnOverlayWindowClosed;
+        window.LocationChanged -= OnOverlayWindowLocationChanged;
+        window.SizeChanged -= OnOverlayWindowSizeChanged;
     }
 
     private void OnOverlayWindowClosing(object? sender, CancelEventArgs e)
@@ -103,13 +242,32 @@ public sealed class OverlayWindowService : IOverlayWindowService
     {
         if (_overlayWindow is not null)
         {
-            _overlayWindow.Closing -= OnOverlayWindowClosing;
-            _overlayWindow.Closed -= OnOverlayWindowClosed;
+            UnsubscribeWindowEvents(_overlayWindow);
         }
 
         _overlayWindow = null;
         _overlayViewModel = null;
         RaiseVisibilityChanged();
+    }
+
+    private void OnOverlayWindowLocationChanged(object? sender, EventArgs e)
+    {
+        if (_isApplyingLayout || sender is not Window window)
+        {
+            return;
+        }
+
+        CaptureWindowLayout(window);
+    }
+
+    private void OnOverlayWindowSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (_isApplyingLayout || sender is not Window window)
+        {
+            return;
+        }
+
+        CaptureWindowLayout(window);
     }
 
     private void RaiseVisibilityChanged()

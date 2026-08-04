@@ -10,9 +10,10 @@ public sealed class LyricsOverlayViewModel : INotifyPropertyChanged
 {
     private readonly IOverlayWindowService _overlayWindowService;
 
-    public LyricsOverlayViewModel(IOverlayWindowService overlayWindowService)
+    public LyricsOverlayViewModel(IOverlayWindowService overlayWindowService, OverlaySettingsViewModel settings)
     {
         _overlayWindowService = overlayWindowService ?? throw new ArgumentNullException(nameof(overlayWindowService));
+        Settings = settings ?? throw new ArgumentNullException(nameof(settings));
         HideOverlayCommand = new RelayCommand(_ => _overlayWindowService.Hide());
     }
 
@@ -25,6 +26,8 @@ public sealed class LyricsOverlayViewModel : INotifyPropertyChanged
     public string TrackTitle { get; } = "Waiting for Spotify";
 
     public string ArtistName { get; } = "No active artist";
+
+    public OverlaySettingsViewModel Settings { get; }
 
     public ICommand HideOverlayCommand { get; }
 

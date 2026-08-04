@@ -11,4 +11,10 @@ public interface IOverlayWindowService
     void Hide();
 
     void Toggle();
+
+    void ResetLayout();
+
+    void SaveSettings();
+
+    void Shutdown();
 }

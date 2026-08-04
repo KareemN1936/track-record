@@ -1,14 +1,15 @@
 <Window x:Class="SpotifyLyricsOverlay.App.Views.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="clr-namespace:SpotifyLyricsOverlay.App.Models"
         Title="Spotify Lyrics Overlay"
-        Width="640"
-        Height="360"
+        Width="700"
+        Height="520"
         MinWidth="480"
-        MinHeight="280"
+        MinHeight="460"
         WindowStartupLocation="CenterScreen">
     <Grid Background="#F7F8FA">
-        <Border MaxWidth="520"
+        <Border MaxWidth="560"
                 Margin="32"
                 Padding="28"
                 HorizontalAlignment="Center"
@@ -40,6 +41,47 @@
                            FontSize="13"
                            Foreground="#59636E"
                            TextWrapping="Wrap" />
+
+                <Separator Margin="0,24,0,20" />
+
+                <TextBlock Text="Overlay appearance"
+                           FontSize="16"
+                           FontWeight="SemiBold"
+                           Foreground="#1F2328" />
+
+                <TextBlock Margin="0,14,0,6"
+                           FontSize="13"
+                           Foreground="#3D444D">
+                    <Run Text="Opacity: " />
+                    <Run Text="{Binding OverlaySettings.OverlayOpacityPercentage, Mode=OneWay}" />
+                </TextBlock>
+                <Slider Minimum="{x:Static models:AppSettings.MinOverlayOpacity}"
+                        Maximum="{x:Static models:AppSettings.MaxOverlayOpacity}"
+                        AutomationProperties.Name="Overlay opacity"
+                        TickFrequency="0.05"
+                        IsMoveToPointEnabled="True"
+                        Value="{Binding OverlaySettings.OverlayOpacity, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                <TextBlock Margin="0,18,0,6"
+                           FontSize="13"
+                           Foreground="#3D444D">
+                    <Run Text="Current lyric size: " />
+                    <Run Text="{Binding OverlaySettings.CurrentLyricFontSizeDisplay, Mode=OneWay}" />
+                </TextBlock>
+                <Slider Minimum="{x:Static models:AppSettings.MinCurrentLyricFontSize}"
+                        Maximum="{x:Static models:AppSettings.MaxCurrentLyricFontSize}"
+                        AutomationProperties.Name="Current lyric font size"
+                        TickFrequency="1"
+                        IsMoveToPointEnabled="True"
+                        IsSnapToTickEnabled="True"
+                        Value="{Binding OverlaySettings.CurrentLyricFontSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                <Button Margin="0,22,0,0"
+                        MinWidth="170"
+                        Height="36"
+                        HorizontalAlignment="Left"
+                        Command="{Binding ResetOverlayLayoutCommand}"
+                        Content="Reset Overlay Layout" />
             </StackPanel>
         </Border>
     </Grid>

@@ -4,7 +4,13 @@ SpotifyLyricsOverlay is an independent Windows companion application designed to
 
 ## Current Development Status
 
-The current version contains the application foundation and the first functional placeholder overlay. It provides a main control window, a reusable floating lyrics overlay window, always-on-top behavior, dragging, show and hide controls, and placeholder lyric content. Spotify detection, lyrics retrieval, synchronization, global shortcuts, system-tray behavior, and the final polished overlay are not implemented yet.
+The current version contains the application foundation and a functional placeholder overlay. It provides a main control window, a reusable always-on-top lyrics overlay, overlay dragging, bottom-right resizing, adjustable opacity, adjustable current lyric font size, persistent overlay position, persistent overlay size, persistent appearance settings, safe fallback for invalid settings, and a reset-layout control. Spotify detection, real lyrics, playback synchronization, global shortcuts, system-tray behavior, and the final polished overlay are not implemented yet.
+
+Settings are stored for the current Windows user under the local application-data folder:
+
+```text
+%LocalAppData%\SpotifyLyricsOverlay\settings.json
+```
 
 ## Planned Core Features
 
@@ -21,6 +27,7 @@ The current version contains the application foundation and the first functional
 - .NET 10
 - WPF
 - Windows Desktop SDK-style project
+- System.Text.Json for local settings persistence
 
 ## Prerequisites
 
@@ -45,31 +52,34 @@ dotnet run --project src/SpotifyLyricsOverlay.App/SpotifyLyricsOverlay.App.cspro
 
 ```text
 SpotifyLyricsOverlay/
-├── src/
-│   └── SpotifyLyricsOverlay.App/
-│       ├── Helpers/
-│       │   └── RelayCommand.cs
-│       ├── Services/
-│       │   ├── IOverlayWindowService.cs
-│       │   └── OverlayWindowService.cs
-│       ├── ViewModels/
-│       │   ├── LyricsOverlayViewModel.cs
-│       │   └── MainViewModel.cs
-│       ├── Views/
-│       │   ├── LyricsOverlayWindow.xaml
-│       │   ├── LyricsOverlayWindow.xaml.cs
-│       │   ├── MainWindow.xaml
-│       │   └── MainWindow.xaml.cs
-│       ├── App.xaml
-│       ├── App.xaml.cs
-│       └── SpotifyLyricsOverlay.App.csproj
-├── SpotifyLyricsOverlay.sln
-├── .editorconfig
-├── .gitignore
-└── README.md
+|-- src/
+|   `-- SpotifyLyricsOverlay.App/
+|       |-- Helpers/
+|       |   `-- RelayCommand.cs
+|       |-- Models/
+|       |   `-- AppSettings.cs
+|       |-- Services/
+|       |   |-- IOverlayWindowService.cs
+|       |   |-- ISettingsService.cs
+|       |   |-- JsonSettingsService.cs
+|       |   `-- OverlayWindowService.cs
+|       |-- ViewModels/
+|       |   |-- LyricsOverlayViewModel.cs
+|       |   |-- MainViewModel.cs
+|       |   `-- OverlaySettingsViewModel.cs
+|       |-- Views/
+|       |   |-- LyricsOverlayWindow.xaml
+|       |   |-- LyricsOverlayWindow.xaml.cs
+|       |   |-- MainWindow.xaml
+|       |   `-- MainWindow.xaml.cs
+|       |-- App.xaml
+|       |-- App.xaml.cs
+|       `-- SpotifyLyricsOverlay.App.csproj
+|-- SpotifyLyricsOverlay.sln
+|-- .editorconfig
+|-- .gitignore
+`-- README.md
 ```
-
-The `Models` folder is reserved for a future stage and will be added when it contains real source files.
 
 ## Spotify Affiliation
 

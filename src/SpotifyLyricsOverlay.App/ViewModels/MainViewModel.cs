@@ -10,11 +10,13 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 {
     private readonly IOverlayWindowService _overlayWindowService;
 
-    public MainViewModel(IOverlayWindowService overlayWindowService)
+    public MainViewModel(IOverlayWindowService overlayWindowService, OverlaySettingsViewModel overlaySettings)
     {
         _overlayWindowService = overlayWindowService ?? throw new ArgumentNullException(nameof(overlayWindowService));
+        OverlaySettings = overlaySettings ?? throw new ArgumentNullException(nameof(overlaySettings));
         _overlayWindowService.VisibilityChanged += OnOverlayVisibilityChanged;
         ToggleOverlayCommand = new RelayCommand(_ => ToggleOverlay());
+        ResetOverlayLayoutCommand = new RelayCommand(_ => _overlayWindowService.ResetLayout());
     }
 
     public string ApplicationName { get; } = "Spotify Lyrics Overlay";
@@ -22,6 +24,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public string StatusMessage { get; } = "Application initialized successfully.";
 
     public ICommand ToggleOverlayCommand { get; }
+
+    public ICommand ResetOverlayLayoutCommand { get; }
+
+    public OverlaySettingsViewModel OverlaySettings { get; }
 
     public string OverlayButtonText => _overlayWindowService.IsVisible ? "Hide Lyrics" : "Show Lyrics";
 

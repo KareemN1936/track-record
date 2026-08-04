@@ -13,8 +13,11 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        _overlayWindowService = new OverlayWindowService();
-        var mainViewModel = new MainViewModel(_overlayWindowService);
+        var settingsService = new JsonSettingsService();
+        var appSettings = settingsService.Load();
+        var overlaySettings = new OverlaySettingsViewModel(appSettings);
+        _overlayWindowService = new OverlayWindowService(settingsService, overlaySettings);
+        var mainViewModel = new MainViewModel(_overlayWindowService, overlaySettings);
         var mainWindow = new MainWindow
         {
             DataContext = mainViewModel
