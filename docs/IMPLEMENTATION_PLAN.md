@@ -50,11 +50,13 @@ Notes: Added notification-area icon, tray menu actions, close-to-tray behavior, 
 
 ## Stage 9 - Cache And Resilience
 
-Status: In progress
+Status: Completed
+
+Notes: Added hashed local lyrics cache storage under `%LocalAppData%\SpotifyLyricsOverlay\cache`, cache-first lookup, corrupted-entry tolerance, clear-cache UI, and automated cache coverage.
 
 ## Stage 10 - Automated Tests
 
-Status: Not started
+Status: In progress
 
 ## Stage 11 - UI Polish And Accessibility
 

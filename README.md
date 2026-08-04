@@ -4,12 +4,18 @@ SpotifyLyricsOverlay is an independent Windows companion application designed to
 
 ## Current Development Status
 
-The current version contains the application foundation, a functional overlay, Spotify Desktop media-session detection, LRCLIB lyric lookup, LRC parsing, synchronized lyric line selection, global overlay shortcuts, and notification-area lifecycle support. It provides a main control window, a reusable always-on-top lyrics overlay, overlay dragging, bottom-right resizing, adjustable opacity, adjustable current lyric font size, persistent overlay position, persistent overlay size, persistent appearance settings, safe fallback for invalid settings, a reset-layout control, live Spotify metadata from Windows media sessions, synchronized/plain lyric retrieval, parsed lyric text, previous/current/next synchronized lyric display, click-through mode, lock-position mode, global hotkeys, close-to-tray behavior, start-minimized support, and a tray menu. Lyrics caching and the final polished overlay are not implemented yet.
+The current version contains the application foundation, a functional overlay, Spotify Desktop media-session detection, LRCLIB lyric lookup, LRC parsing, synchronized lyric line selection, global overlay shortcuts, notification-area lifecycle support, and resilient local lyrics caching. It provides a main control window, a reusable always-on-top lyrics overlay, overlay dragging, bottom-right resizing, adjustable opacity, adjustable current lyric font size, persistent overlay position, persistent overlay size, persistent appearance settings, safe fallback for invalid settings, a reset-layout control, live Spotify metadata from Windows media sessions, synchronized/plain lyric retrieval, parsed lyric text, previous/current/next synchronized lyric display, click-through mode, lock-position mode, global hotkeys, close-to-tray behavior, start-minimized support, a tray menu, cache status display, and a clear-cache control. The final polished overlay is not implemented yet.
 
 Settings are stored for the current Windows user under the local application-data folder:
 
 ```text
 %LocalAppData%\SpotifyLyricsOverlay\settings.json
+```
+
+Cached lyrics are stored for the current Windows user under:
+
+```text
+%LocalAppData%\SpotifyLyricsOverlay\cache
 ```
 
 ## Planned Core Features
@@ -28,6 +34,7 @@ Settings are stored for the current Windows user under the local application-dat
 - WPF
 - Windows Desktop SDK-style project
 - System.Text.Json for local settings persistence
+- System.Text.Json for local lyrics cache persistence
 - Windows.Media.Control for Spotify Desktop media-session detection
 - HttpClient and LRCLIB for synchronized/plain lyrics lookup
 
@@ -65,6 +72,7 @@ SpotifyLyricsOverlay/
 |       |-- Models/
 |       |   |-- AppSettings.cs
 |       |   |-- LyricLine.cs
+|       |   |-- LyricsCacheEntry.cs
 |       |   |-- LyricsChangedEventArgs.cs
 |       |   |-- LyricsLookupStatus.cs
 |       |   |-- LyricsResult.cs
@@ -79,6 +87,7 @@ SpotifyLyricsOverlay/
 |       |   |   |-- ILyricsProvider.cs
 |       |   |   |-- ILyricsSynchronizationService.cs
 |       |   |   |-- LrcLibLyricsProvider.cs
+|       |   |   |-- LyricsCacheService.cs
 |       |   |   |-- LyricsLookupService.cs
 |       |   |   `-- LyricsSynchronizationService.cs
 |       |   |-- Media/
@@ -106,6 +115,7 @@ SpotifyLyricsOverlay/
 |-- tests/
 |   `-- SpotifyLyricsOverlay.Tests/
 |       |-- LrcParserTests.cs
+|       |-- LyricsCacheServiceTests.cs
 |       |-- SynchronizedLyricSelectorTests.cs
 |       `-- SpotifyLyricsOverlay.Tests.csproj
 |-- .editorconfig
@@ -119,7 +129,11 @@ SpotifyLyricsOverlay reads playback metadata locally through Windows media sessi
 
 ## Lyrics Provider
 
-Lyrics are retrieved from LRCLIB using its public `/api/get` and `/api/search` endpoints. The app sends track title, artist, album, and duration when available, uses a long-lived `HttpClient`, includes a SpotifyLyricsOverlay User-Agent, applies a request timeout, and cancels stale lyric requests when the Spotify track changes. Synchronized lyrics are preferred when available; plain lyrics are used as an honest fallback. LRCLIB responses are not cached yet.
+Lyrics are retrieved from LRCLIB using its public `/api/get` and `/api/search` endpoints. The app sends track title, artist, album, and duration when available, uses a long-lived `HttpClient`, includes a SpotifyLyricsOverlay User-Agent, applies a request timeout, and cancels stale lyric requests when the Spotify track changes. Synchronized lyrics are preferred when available; plain lyrics are used as an honest fallback.
+
+## Lyrics Cache
+
+Successful synchronized, plain, and instrumental lyric results are cached as readable JSON files under `%LocalAppData%\SpotifyLyricsOverlay\cache`. Cache file names use stable SHA-256 hashes of normalized track identity fields rather than raw song titles. The lookup service checks the cache before contacting LRCLIB, ignores malformed or expired cache entries without crashing, and exposes a main-window control to clear cached lyrics.
 
 ## LRC Parsing
 

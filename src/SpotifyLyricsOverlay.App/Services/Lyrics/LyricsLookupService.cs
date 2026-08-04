@@ -10,13 +10,18 @@ public sealed class LyricsLookupService : ILyricsLookupService
 {
     private readonly IMediaSessionService _mediaSessionService;
     private readonly ILyricsProvider _lyricsProvider;
+    private readonly LyricsCacheService _lyricsCacheService;
     private CancellationTokenSource? _lookupCancellationTokenSource;
     private int _lookupGeneration;
 
-    public LyricsLookupService(IMediaSessionService mediaSessionService, ILyricsProvider lyricsProvider)
+    public LyricsLookupService(
+        IMediaSessionService mediaSessionService,
+        ILyricsProvider lyricsProvider,
+        LyricsCacheService lyricsCacheService)
     {
         _mediaSessionService = mediaSessionService ?? throw new ArgumentNullException(nameof(mediaSessionService));
         _lyricsProvider = lyricsProvider ?? throw new ArgumentNullException(nameof(lyricsProvider));
+        _lyricsCacheService = lyricsCacheService ?? throw new ArgumentNullException(nameof(lyricsCacheService));
         _mediaSessionService.TrackChanged += OnTrackChanged;
     }
 
@@ -25,6 +30,13 @@ public sealed class LyricsLookupService : ILyricsLookupService
     public LyricsLookupStatus CurrentStatus { get; private set; } = LyricsLookupStatus.Idle;
 
     public LyricsResult? CurrentLyrics { get; private set; }
+
+    public string CacheDirectory => _lyricsCacheService.CacheDirectory;
+
+    public void ClearCache()
+    {
+        _lyricsCacheService.Clear();
+    }
 
     public void Dispose()
     {
@@ -56,6 +68,15 @@ public sealed class LyricsLookupService : ILyricsLookupService
     {
         try
         {
+            var cachedResult = _lyricsCacheService.TryGet(track);
+            if (cachedResult is not null)
+            {
+                PublishIfCurrent(generation, cachedResult.HasSynchronizedLyrics
+                    ? LyricsLookupStatus.SynchronizedLyricsLoaded
+                    : LyricsLookupStatus.PlainLyricsLoaded, cachedResult);
+                return;
+            }
+
             var result = await _lyricsProvider.GetLyricsAsync(track, cancellationToken);
             if (generation != _lookupGeneration || cancellationToken.IsCancellationRequested)
             {
@@ -71,6 +92,7 @@ public sealed class LyricsLookupService : ILyricsLookupService
             var status = result.HasSynchronizedLyrics
                 ? LyricsLookupStatus.SynchronizedLyricsLoaded
                 : LyricsLookupStatus.PlainLyricsLoaded;
+            _lyricsCacheService.Save(result);
             Publish(status, result);
         }
         catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)

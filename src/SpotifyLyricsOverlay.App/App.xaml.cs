@@ -34,7 +34,8 @@ public partial class App : System.Windows.Application
         _mediaSessionService = new SpotifyMediaSessionService(Dispatcher);
         _lyricsHttpClient = CreateLyricsHttpClient();
         var lyricsProvider = new LrcLibLyricsProvider(_lyricsHttpClient);
-        _lyricsLookupService = new LyricsLookupService(_mediaSessionService, lyricsProvider);
+        var lyricsCacheService = new LyricsCacheService();
+        _lyricsLookupService = new LyricsLookupService(_mediaSessionService, lyricsProvider, lyricsCacheService);
         _lyricsSynchronizationService = new LyricsSynchronizationService(_mediaSessionService, _lyricsLookupService, overlaySettings);
         _overlayWindowService = new OverlayWindowService(
             settingsService,

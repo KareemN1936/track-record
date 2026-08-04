@@ -41,6 +41,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
         ToggleOverlayCommand = new RelayCommand(_ => ToggleOverlay());
         ResetOverlayLayoutCommand = new RelayCommand(_ => _overlayWindowService.ResetLayout());
+        ClearLyricsCacheCommand = new RelayCommand(_ => ClearLyricsCache());
         _lastReportedPosition = _currentTrack.Position;
         _positionDisplayTimer = new DispatcherTimer
         {
@@ -58,6 +59,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public ICommand ToggleOverlayCommand { get; }
 
     public ICommand ResetOverlayLayoutCommand { get; }
+
+    public ICommand ClearLyricsCacheCommand { get; }
 
     public OverlaySettingsViewModel OverlaySettings { get; }
 
@@ -81,6 +84,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     public string ShortcutSummary => "Ctrl+Alt+L: show or hide overlay | Ctrl+Alt+K: click-through | Ctrl+Alt+Up/Down: lyric offset";
 
+    public string CacheLocation => _lyricsLookupService.CacheDirectory;
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public void Dispose()
@@ -98,6 +103,12 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     {
         _overlayWindowService.Toggle();
         OnPropertyChanged(nameof(OverlayButtonText));
+    }
+
+    private void ClearLyricsCache()
+    {
+        _lyricsLookupService.ClearCache();
+        OnPropertyChanged(nameof(LyricsAvailabilityStatus));
     }
 
     private void OnOverlayVisibilityChanged(object? sender, EventArgs e)

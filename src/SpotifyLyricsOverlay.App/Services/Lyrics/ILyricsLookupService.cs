@@ -9,4 +9,8 @@ public interface ILyricsLookupService : IDisposable
     LyricsLookupStatus CurrentStatus { get; }
 
     LyricsResult? CurrentLyrics { get; }
+
+    string CacheDirectory { get; }
+
+    void ClearCache();
 }

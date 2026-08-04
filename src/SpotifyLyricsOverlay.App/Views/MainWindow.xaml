@@ -208,12 +208,24 @@
                            Foreground="#59636E"
                            TextWrapping="Wrap" />
 
-                <Button Margin="0,22,0,0"
-                        MinWidth="170"
-                        Height="36"
-                        HorizontalAlignment="Left"
-                        Command="{Binding ResetOverlayLayoutCommand}"
-                        Content="Reset Overlay Layout" />
+                <TextBlock Margin="0,8,0,0"
+                           Text="{Binding CacheLocation}"
+                           FontSize="12"
+                           Foreground="#59636E"
+                           TextWrapping="Wrap" />
+
+                <StackPanel Margin="0,22,0,0"
+                            Orientation="Horizontal">
+                    <Button MinWidth="170"
+                            Height="36"
+                            Command="{Binding ResetOverlayLayoutCommand}"
+                            Content="Reset Overlay Layout" />
+                    <Button Margin="12,0,0,0"
+                            MinWidth="140"
+                            Height="36"
+                            Command="{Binding ClearLyricsCacheCommand}"
+                            Content="Clear Lyrics Cache" />
+                </StackPanel>
             </StackPanel>
         </Border>
     </Grid>
