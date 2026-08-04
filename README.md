@@ -4,7 +4,7 @@ SpotifyLyricsOverlay is an independent Windows companion application designed to
 
 ## Current Development Status
 
-The current version contains the application foundation and a functional placeholder overlay. It provides a main control window, a reusable always-on-top lyrics overlay, overlay dragging, bottom-right resizing, adjustable opacity, adjustable current lyric font size, persistent overlay position, persistent overlay size, persistent appearance settings, safe fallback for invalid settings, and a reset-layout control. Spotify detection, real lyrics, playback synchronization, global shortcuts, system-tray behavior, and the final polished overlay are not implemented yet.
+The current version contains the application foundation, a functional placeholder overlay, and Spotify Desktop media-session detection. It provides a main control window, a reusable always-on-top lyrics overlay, overlay dragging, bottom-right resizing, adjustable opacity, adjustable current lyric font size, persistent overlay position, persistent overlay size, persistent appearance settings, safe fallback for invalid settings, a reset-layout control, and live Spotify metadata from Windows media sessions. Real lyrics, playback synchronization, global shortcuts, system-tray behavior, and the final polished overlay are not implemented yet.
 
 Settings are stored for the current Windows user under the local application-data folder:
 
@@ -28,6 +28,7 @@ Settings are stored for the current Windows user under the local application-dat
 - WPF
 - Windows Desktop SDK-style project
 - System.Text.Json for local settings persistence
+- Windows.Media.Control for Spotify Desktop media-session detection
 
 ## Prerequisites
 
@@ -57,8 +58,15 @@ SpotifyLyricsOverlay/
 |       |-- Helpers/
 |       |   `-- RelayCommand.cs
 |       |-- Models/
-|       |   `-- AppSettings.cs
+|       |   |-- AppSettings.cs
+|       |   |-- PlaybackPositionChangedEventArgs.cs
+|       |   |-- PlaybackStateChangedEventArgs.cs
+|       |   |-- PlaybackStatus.cs
+|       |   `-- TrackInfo.cs
 |       |-- Services/
+|       |   |-- Media/
+|       |   |   |-- IMediaSessionService.cs
+|       |   |   `-- SpotifyMediaSessionService.cs
 |       |   |-- IOverlayWindowService.cs
 |       |   |-- ISettingsService.cs
 |       |   |-- JsonSettingsService.cs
@@ -80,6 +88,10 @@ SpotifyLyricsOverlay/
 |-- .gitignore
 `-- README.md
 ```
+
+## Spotify Detection
+
+SpotifyLyricsOverlay reads playback metadata locally through Windows media sessions using `GlobalSystemMediaTransportControlsSessionManager`. It selects sessions whose source application identifier clearly belongs to Spotify and ignores unrelated media sessions. The app does not use Spotify account authentication and does not inspect or automate Spotify Desktop's internal user interface.
 
 ## Spotify Affiliation
 

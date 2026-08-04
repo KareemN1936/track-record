@@ -4,9 +4,9 @@
         xmlns:models="clr-namespace:SpotifyLyricsOverlay.App.Models"
         Title="Spotify Lyrics Overlay"
         Width="700"
-        Height="520"
+        Height="660"
         MinWidth="480"
-        MinHeight="460"
+        MinHeight="620"
         WindowStartupLocation="CenterScreen">
     <Grid Background="#F7F8FA">
         <Border MaxWidth="560"
@@ -42,7 +42,104 @@
                            Foreground="#59636E"
                            TextWrapping="Wrap" />
 
-                <Separator Margin="0,24,0,20" />
+                <Separator Margin="0,22,0,18" />
+
+                <TextBlock Text="Playback"
+                           FontSize="16"
+                           FontWeight="SemiBold"
+                           Foreground="#1F2328" />
+
+                <Grid Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="130" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0"
+                               Grid.Column="0"
+                               Margin="0,0,12,8"
+                               Text="Connection"
+                               Foreground="#59636E" />
+                    <TextBlock Grid.Row="0"
+                               Grid.Column="1"
+                               Margin="0,0,0,8"
+                               Text="{Binding ConnectionStatus}"
+                               Foreground="#1F2328"
+                               TextWrapping="Wrap" />
+
+                    <TextBlock Grid.Row="1"
+                               Grid.Column="0"
+                               Margin="0,0,12,8"
+                               Text="Track"
+                               Foreground="#59636E" />
+                    <TextBlock Grid.Row="1"
+                               Grid.Column="1"
+                               Margin="0,0,0,8"
+                               Text="{Binding TrackTitle}"
+                               Foreground="#1F2328"
+                               TextWrapping="Wrap" />
+
+                    <TextBlock Grid.Row="2"
+                               Grid.Column="0"
+                               Margin="0,0,12,8"
+                               Text="Artist"
+                               Foreground="#59636E" />
+                    <TextBlock Grid.Row="2"
+                               Grid.Column="1"
+                               Margin="0,0,0,8"
+                               Text="{Binding ArtistName}"
+                               Foreground="#1F2328"
+                               TextWrapping="Wrap" />
+
+                    <TextBlock Grid.Row="3"
+                               Grid.Column="0"
+                               Margin="0,0,12,8"
+                               Text="Album"
+                               Foreground="#59636E" />
+                    <TextBlock Grid.Row="3"
+                               Grid.Column="1"
+                               Margin="0,0,0,8"
+                               Text="{Binding AlbumName}"
+                               Foreground="#1F2328"
+                               TextWrapping="Wrap" />
+
+                    <TextBlock Grid.Row="4"
+                               Grid.Column="0"
+                               Margin="0,0,12,8"
+                               Text="Playback"
+                               Foreground="#59636E" />
+                    <TextBlock Grid.Row="4"
+                               Grid.Column="1"
+                               Margin="0,0,0,8"
+                               Foreground="#1F2328">
+                        <Run Text="{Binding PlaybackStatusText, Mode=OneWay}" />
+                        <Run Text="  " />
+                        <Run Text="{Binding PositionText, Mode=OneWay}" />
+                        <Run Text=" / " />
+                        <Run Text="{Binding DurationText, Mode=OneWay}" />
+                    </TextBlock>
+
+                    <TextBlock Grid.Row="5"
+                               Grid.Column="0"
+                               Margin="0,0,12,0"
+                               Text="Lyrics"
+                               Foreground="#59636E" />
+                    <TextBlock Grid.Row="5"
+                               Grid.Column="1"
+                               Text="{Binding LyricsAvailabilityStatus}"
+                               Foreground="#1F2328"
+                               TextWrapping="Wrap" />
+                </Grid>
+
+                <Separator Margin="0,22,0,18" />
 
                 <TextBlock Text="Overlay appearance"
                            FontSize="16"

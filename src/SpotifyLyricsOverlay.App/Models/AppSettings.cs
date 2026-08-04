@@ -20,6 +20,14 @@ public sealed class AppSettings
     public const double MaxOverlayHeight = 800;
     public const double DefaultOverlayHeight = 230;
 
+    public const int MinVisibleLyricLines = 1;
+    public const int MaxVisibleLyricLines = 5;
+    public const int DefaultVisibleLyricLines = 3;
+
+    public const int MinSynchronizationOffsetMilliseconds = -5000;
+    public const int MaxSynchronizationOffsetMilliseconds = 5000;
+    public const int DefaultSynchronizationOffsetMilliseconds = 0;
+
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;
 
     public double OverlayOpacity { get; set; } = DefaultOverlayOpacity;
@@ -33,6 +41,14 @@ public sealed class AppSettings
     public double? OverlayLeft { get; set; }
 
     public double? OverlayTop { get; set; }
+
+    public bool IsAlwaysOnTop { get; set; } = true;
+
+    public int VisibleLyricLines { get; set; } = DefaultVisibleLyricLines;
+
+    public int SynchronizationOffsetMilliseconds { get; set; } = DefaultSynchronizationOffsetMilliseconds;
+
+    public bool IsClickThroughEnabled { get; set; }
 
     public static AppSettings CreateDefault()
     {
@@ -62,7 +78,11 @@ public sealed class AppSettings
             OverlayWidth = ClampFinite(settings.OverlayWidth, MinOverlayWidth, MaxOverlayWidth, DefaultOverlayWidth),
             OverlayHeight = ClampFinite(settings.OverlayHeight, MinOverlayHeight, MaxOverlayHeight, DefaultOverlayHeight),
             OverlayLeft = overlayLeft,
-            OverlayTop = overlayTop
+            OverlayTop = overlayTop,
+            IsAlwaysOnTop = settings.IsAlwaysOnTop,
+            VisibleLyricLines = Math.Clamp(settings.VisibleLyricLines, MinVisibleLyricLines, MaxVisibleLyricLines),
+            SynchronizationOffsetMilliseconds = Math.Clamp(settings.SynchronizationOffsetMilliseconds, MinSynchronizationOffsetMilliseconds, MaxSynchronizationOffsetMilliseconds),
+            IsClickThroughEnabled = settings.IsClickThroughEnabled
         };
     }
 

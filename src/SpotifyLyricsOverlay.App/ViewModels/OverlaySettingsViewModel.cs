@@ -15,6 +15,10 @@ public sealed class OverlaySettingsViewModel : INotifyPropertyChanged
     private double _overlayHeight;
     private double? _overlayLeft;
     private double? _overlayTop;
+    private bool _isAlwaysOnTop;
+    private int _visibleLyricLines;
+    private int _synchronizationOffsetMilliseconds;
+    private bool _isClickThroughEnabled;
 
     public OverlaySettingsViewModel(AppSettings settings)
     {
@@ -27,6 +31,10 @@ public sealed class OverlaySettingsViewModel : INotifyPropertyChanged
         _overlayHeight = validatedSettings.OverlayHeight;
         _overlayLeft = validatedSettings.OverlayLeft;
         _overlayTop = validatedSettings.OverlayTop;
+        _isAlwaysOnTop = validatedSettings.IsAlwaysOnTop;
+        _visibleLyricLines = validatedSettings.VisibleLyricLines;
+        _synchronizationOffsetMilliseconds = validatedSettings.SynchronizationOffsetMilliseconds;
+        _isClickThroughEnabled = validatedSettings.IsClickThroughEnabled;
     }
 
     public double OverlayOpacity
@@ -75,6 +83,30 @@ public sealed class OverlaySettingsViewModel : INotifyPropertyChanged
         set => SetNullableField(ref _overlayTop, NormalizeNullableFinite(value));
     }
 
+    public bool IsAlwaysOnTop
+    {
+        get => _isAlwaysOnTop;
+        set => SetField(ref _isAlwaysOnTop, value);
+    }
+
+    public int VisibleLyricLines
+    {
+        get => _visibleLyricLines;
+        set => SetField(ref _visibleLyricLines, Math.Clamp(value, AppSettings.MinVisibleLyricLines, AppSettings.MaxVisibleLyricLines));
+    }
+
+    public int SynchronizationOffsetMilliseconds
+    {
+        get => _synchronizationOffsetMilliseconds;
+        set => SetField(ref _synchronizationOffsetMilliseconds, Math.Clamp(value, AppSettings.MinSynchronizationOffsetMilliseconds, AppSettings.MaxSynchronizationOffsetMilliseconds));
+    }
+
+    public bool IsClickThroughEnabled
+    {
+        get => _isClickThroughEnabled;
+        set => SetField(ref _isClickThroughEnabled, value);
+    }
+
     public string OverlayOpacityPercentage => $"{Math.Round(OverlayOpacity * 100):0}%";
 
     public string CurrentLyricFontSizeDisplay => $"{CurrentLyricFontSize:0}";
@@ -90,7 +122,11 @@ public sealed class OverlaySettingsViewModel : INotifyPropertyChanged
             OverlayWidth = OverlayWidth,
             OverlayHeight = OverlayHeight,
             OverlayLeft = OverlayLeft,
-            OverlayTop = OverlayTop
+            OverlayTop = OverlayTop,
+            IsAlwaysOnTop = IsAlwaysOnTop,
+            VisibleLyricLines = VisibleLyricLines,
+            SynchronizationOffsetMilliseconds = SynchronizationOffsetMilliseconds,
+            IsClickThroughEnabled = IsClickThroughEnabled
         };
     }
 
@@ -123,6 +159,30 @@ public sealed class OverlaySettingsViewModel : INotifyPropertyChanged
             OnPropertyChanged(nameof(OverlayOpacityPercentage));
         }
 
+        return true;
+    }
+
+    private bool SetField(ref int field, int value, [CallerMemberName] string? propertyName = null)
+    {
+        if (field == value)
+        {
+            return false;
+        }
+
+        field = value;
+        OnPropertyChanged(propertyName);
+        return true;
+    }
+
+    private bool SetField(ref bool field, bool value, [CallerMemberName] string? propertyName = null)
+    {
+        if (field == value)
+        {
+            return false;
+        }
+
+        field = value;
+        OnPropertyChanged(propertyName);
         return true;
     }
 

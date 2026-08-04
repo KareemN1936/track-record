@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using SpotifyLyricsOverlay.App.Models;
+using SpotifyLyricsOverlay.App.Services.Media;
 using SpotifyLyricsOverlay.App.ViewModels;
 using SpotifyLyricsOverlay.App.Views;
 
@@ -13,15 +14,20 @@ public sealed class OverlayWindowService : IOverlayWindowService
 
     private readonly ISettingsService _settingsService;
     private readonly OverlaySettingsViewModel _settings;
+    private readonly IMediaSessionService _mediaSessionService;
     private LyricsOverlayWindow? _overlayWindow;
     private LyricsOverlayViewModel? _overlayViewModel;
     private bool _isShuttingDown;
     private bool _isApplyingLayout;
 
-    public OverlayWindowService(ISettingsService settingsService, OverlaySettingsViewModel settings)
+    public OverlayWindowService(
+        ISettingsService settingsService,
+        OverlaySettingsViewModel settings,
+        IMediaSessionService mediaSessionService)
     {
         _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
+        _mediaSessionService = mediaSessionService ?? throw new ArgumentNullException(nameof(mediaSessionService));
     }
 
     public event EventHandler? VisibilityChanged;
@@ -103,6 +109,7 @@ public sealed class OverlayWindowService : IOverlayWindowService
             _overlayWindow = null;
         }
 
+        _overlayViewModel?.Dispose();
         _overlayViewModel = null;
         RaiseVisibilityChanged();
     }
@@ -115,7 +122,7 @@ public sealed class OverlayWindowService : IOverlayWindowService
         }
 
         _isShuttingDown = false;
-        _overlayViewModel = new LyricsOverlayViewModel(this, _settings);
+        _overlayViewModel = new LyricsOverlayViewModel(this, _settings, _mediaSessionService);
         _overlayWindow = new LyricsOverlayWindow
         {
             DataContext = _overlayViewModel
@@ -246,6 +253,7 @@ public sealed class OverlayWindowService : IOverlayWindowService
         }
 
         _overlayWindow = null;
+        _overlayViewModel?.Dispose();
         _overlayViewModel = null;
         RaiseVisibilityChanged();
     }

@@ -15,7 +15,7 @@
         AllowsTransparency="True"
         Background="Transparent"
         Opacity="{Binding Settings.OverlayOpacity}"
-        Topmost="True"
+        Topmost="{Binding Settings.IsAlwaysOnTop}"
         ShowInTaskbar="False"
         ResizeMode="NoResize">
     <Border Margin="12"

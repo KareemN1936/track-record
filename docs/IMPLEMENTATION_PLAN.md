@@ -1,0 +1,65 @@
+# Implementation Plan
+
+## Stage 1 - Baseline And Persistent Overlay Settings
+
+Status: Completed
+
+Notes: Persistent overlay opacity, font size, size, position, safe off-screen restoration, reset layout, and resize handle are implemented and committed. Remaining preference fields are being expanded to support later stages.
+
+## Stage 2 - Spotify Desktop Media-Session Detection
+
+Status: Completed
+
+Notes: Implemented Windows media-session abstraction and Spotify session selection using `Windows.Media.Control`. Runtime verification detected real Spotify Desktop metadata in this environment.
+
+## Stage 3 - Live Playback Metadata
+
+Status: In progress
+
+## Stage 4 - Lyrics Provider
+
+Status: Not started
+
+## Stage 5 - LRC Parsing
+
+Status: Not started
+
+## Stage 6 - Lyrics Synchronization
+
+Status: Not started
+
+## Stage 7 - Overlay Usability
+
+Status: Not started
+
+## Stage 8 - System Tray And Lifecycle
+
+Status: Not started
+
+## Stage 9 - Cache And Resilience
+
+Status: Not started
+
+## Stage 10 - Automated Tests
+
+Status: Not started
+
+## Stage 11 - UI Polish And Accessibility
+
+Status: Not started
+
+## Stage 12 - Diagnostics And Error States
+
+Status: Not started
+
+## Stage 13 - Continuous Integration
+
+Status: Not started
+
+## Stage 14 - Release Publishing
+
+Status: Not started
+
+## Stage 15 - Documentation
+
+Status: Not started
