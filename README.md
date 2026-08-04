@@ -59,6 +59,18 @@ The GitHub Actions CI workflow runs restore, Debug build/test, Release build/tes
 dotnet run --project src/SpotifyLyricsOverlay.App/SpotifyLyricsOverlay.App.csproj
 ```
 
+## Publish Instructions
+
+Create a self-contained Windows x64 folder publish under `artifacts/publish/win-x64/`:
+
+```powershell
+dotnet publish src/SpotifyLyricsOverlay.App/SpotifyLyricsOverlay.App.csproj `
+  --configuration Release `
+  --runtime win-x64 `
+  --self-contained true `
+  /p:PublishProfile=win-x64-self-contained
+```
+
 ## Current Project Structure
 
 ```text
@@ -112,6 +124,9 @@ SpotifyLyricsOverlay/
 |       |   |-- LyricsOverlayWindow.xaml.cs
 |       |   |-- MainWindow.xaml
 |       |   `-- MainWindow.xaml.cs
+|       |-- Properties/
+|       |   `-- PublishProfiles/
+|       |       `-- win-x64-self-contained.pubxml
 |       |-- App.xaml
 |       |-- App.xaml.cs
 |       `-- SpotifyLyricsOverlay.App.csproj

@@ -80,8 +80,10 @@ Notes: Added Windows GitHub Actions workflow for .NET 10 restore, Debug build/te
 
 ## Stage 14 - Release Publishing
 
-Status: In progress
+Status: Completed
+
+Notes: Added release metadata and a self-contained Windows x64 folder publish profile that writes to ignored `artifacts/publish/win-x64/` output.
 
 ## Stage 15 - Documentation
 
-Status: Not started
+Status: In progress

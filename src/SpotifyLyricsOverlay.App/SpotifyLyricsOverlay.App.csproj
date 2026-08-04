@@ -7,6 +7,12 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>SpotifyLyricsOverlay</AssemblyName>
+    <RootNamespace>SpotifyLyricsOverlay.App</RootNamespace>
+    <Version>0.1.0</Version>
+    <Authors>SpotifyLyricsOverlay contributors</Authors>
+    <Description>Independent Windows companion app for displaying synchronized Spotify lyrics in a floating overlay.</Description>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
   </PropertyGroup>
 
 </Project>
