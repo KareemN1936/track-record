@@ -114,9 +114,11 @@ SpotifyLyricsOverlay/
 |-- SpotifyLyricsOverlay.sln
 |-- tests/
 |   `-- SpotifyLyricsOverlay.Tests/
+|       |-- JsonSettingsServiceTests.cs
 |       |-- LrcParserTests.cs
 |       |-- LyricsCacheServiceTests.cs
 |       |-- SynchronizedLyricSelectorTests.cs
+|       |-- TrackMetadataNormalizerTests.cs
 |       `-- SpotifyLyricsOverlay.Tests.csproj
 |-- .editorconfig
 |-- .gitignore

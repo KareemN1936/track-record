@@ -14,13 +14,23 @@ public sealed class JsonSettingsService : ISettingsService
     };
 
     public JsonSettingsService()
+        : this(GetDefaultSettingsPath())
     {
-        var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        var settingsDirectory = Path.Combine(localAppData, "SpotifyLyricsOverlay");
-        SettingsPath = Path.Combine(settingsDirectory, "settings.json");
+    }
+
+    public JsonSettingsService(string settingsPath)
+    {
+        SettingsPath = settingsPath ?? throw new ArgumentNullException(nameof(settingsPath));
     }
 
     public string SettingsPath { get; }
+
+    private static string GetDefaultSettingsPath()
+    {
+        var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var settingsDirectory = Path.Combine(localAppData, "SpotifyLyricsOverlay");
+        return Path.Combine(settingsDirectory, "settings.json");
+    }
 
     public AppSettings Load()
     {

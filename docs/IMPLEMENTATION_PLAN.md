@@ -56,11 +56,13 @@ Notes: Added hashed local lyrics cache storage under `%LocalAppData%\SpotifyLyri
 
 ## Stage 10 - Automated Tests
 
-Status: In progress
+Status: Completed
+
+Notes: Expanded automated coverage for settings loading/saving, malformed settings fallback, numeric clamping, lyrics cache clearing, track metadata normalization, duration matching, LRC parsing, cache behavior, and synchronized lyric selection.
 
 ## Stage 11 - UI Polish And Accessibility
 
-Status: Not started
+Status: In progress
 
 ## Stage 12 - Diagnostics And Error States
 

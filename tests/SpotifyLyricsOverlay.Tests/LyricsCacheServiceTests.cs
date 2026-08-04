@@ -61,6 +61,27 @@ public sealed class LyricsCacheServiceTests : IDisposable
         Assert.Null(cachedResult);
     }
 
+    [Fact]
+    public void Clear_RemovesPersistedAndMemoryCacheEntries()
+    {
+        var service = new LyricsCacheService(_cacheDirectory);
+        var track = CreateTrack();
+        var result = new LyricsResult
+        {
+            ProviderName = "Test",
+            Track = track,
+            PlainLyrics = "Plain cached lyrics"
+        };
+
+        service.Save(result);
+        Assert.NotNull(service.TryGet(track));
+
+        service.Clear();
+
+        Assert.Null(service.TryGet(track));
+        Assert.False(Directory.Exists(_cacheDirectory));
+    }
+
     private static TrackInfo CreateTrack()
     {
         return new TrackInfo
