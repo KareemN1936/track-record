@@ -74,11 +74,13 @@ Notes: Added lightweight diagnostics service, runtime diagnostic display, non-se
 
 ## Stage 13 - Continuous Integration
 
-Status: In progress
+Status: Completed
+
+Notes: Added Windows GitHub Actions workflow for .NET 10 restore, Debug build/test, Release build/test, and whitespace checking.
 
 ## Stage 14 - Release Publishing
 
-Status: Not started
+Status: In progress
 
 ## Stage 15 - Documentation
 

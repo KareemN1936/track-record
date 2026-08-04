@@ -51,6 +51,8 @@ dotnet restore
 dotnet build SpotifyLyricsOverlay.sln --configuration Debug
 ```
 
+The GitHub Actions CI workflow runs restore, Debug build/test, Release build/test, and `git diff --check` on Windows.
+
 ## Run Instructions
 
 ```powershell
@@ -123,6 +125,9 @@ SpotifyLyricsOverlay/
 |       |-- SynchronizedLyricSelectorTests.cs
 |       |-- TrackMetadataNormalizerTests.cs
 |       `-- SpotifyLyricsOverlay.Tests.csproj
+|-- .github/
+|   `-- workflows/
+|       `-- ci.yml
 |-- .editorconfig
 |-- .gitignore
 `-- README.md
