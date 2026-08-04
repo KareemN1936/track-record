@@ -93,9 +93,20 @@ public sealed class LyricsOverlayViewModel : INotifyPropertyChanged, IDisposable
 
     private OverlayLines CreateLoadedLyricsLines(string fallback)
     {
-        var rawLyrics = _lyricsLookupService.CurrentLyrics?.PlainLyrics
-            ?? _lyricsLookupService.CurrentLyrics?.SyncedLyrics;
-        var previewLines = rawLyrics?
+        var currentLyrics = _lyricsLookupService.CurrentLyrics;
+        var previewLines = currentLyrics?.HasSynchronizedLyrics == true
+            ? LrcParser.Parse(currentLyrics.SyncedLyrics)
+                .Select(static line => line.Text)
+                .Where(static line => !string.IsNullOrWhiteSpace(line))
+                .Take(3)
+                .ToArray()
+            : currentLyrics?.PlainLyrics?
+                .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Where(static line => !string.IsNullOrWhiteSpace(line))
+                .Take(3)
+                .ToArray();
+
+        previewLines ??= currentLyrics?.SyncedLyrics?
             .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Where(static line => !string.IsNullOrWhiteSpace(line))
             .Take(3)

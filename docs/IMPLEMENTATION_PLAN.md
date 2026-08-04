@@ -26,11 +26,13 @@ Notes: Implemented LRCLIB provider with exact lookup, normalized fallback, searc
 
 ## Stage 5 - LRC Parsing
 
-Status: In progress
+Status: Completed
+
+Notes: Added robust LRC parser and xUnit coverage for ordering, fractional timestamps, multiple timestamps, offset metadata, duplicates, malformed lines, blank timestamped lines, Unicode, and RTL text.
 
 ## Stage 6 - Lyrics Synchronization
 
-Status: Not started
+Status: In progress
 
 ## Stage 7 - Overlay Usability
 

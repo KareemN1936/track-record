@@ -4,7 +4,7 @@ SpotifyLyricsOverlay is an independent Windows companion application designed to
 
 ## Current Development Status
 
-The current version contains the application foundation, a functional placeholder overlay, Spotify Desktop media-session detection, and LRCLIB lyric lookup. It provides a main control window, a reusable always-on-top lyrics overlay, overlay dragging, bottom-right resizing, adjustable opacity, adjustable current lyric font size, persistent overlay position, persistent overlay size, persistent appearance settings, safe fallback for invalid settings, a reset-layout control, live Spotify metadata from Windows media sessions, and synchronized/plain lyric retrieval. Playback synchronization, global shortcuts, system-tray behavior, and the final polished overlay are not implemented yet.
+The current version contains the application foundation, a functional placeholder overlay, Spotify Desktop media-session detection, LRCLIB lyric lookup, and LRC parsing. It provides a main control window, a reusable always-on-top lyrics overlay, overlay dragging, bottom-right resizing, adjustable opacity, adjustable current lyric font size, persistent overlay position, persistent overlay size, persistent appearance settings, safe fallback for invalid settings, a reset-layout control, live Spotify metadata from Windows media sessions, synchronized/plain lyric retrieval, and parsed lyric preview text. Playback synchronization, global shortcuts, system-tray behavior, and the final polished overlay are not implemented yet.
 
 Settings are stored for the current Windows user under the local application-data folder:
 
@@ -57,10 +57,12 @@ SpotifyLyricsOverlay/
 |-- src/
 |   `-- SpotifyLyricsOverlay.App/
 |       |-- Helpers/
+|       |   |-- LrcParser.cs
 |       |   |-- RelayCommand.cs
 |       |   `-- TrackMetadataNormalizer.cs
 |       |-- Models/
 |       |   |-- AppSettings.cs
+|       |   |-- LyricLine.cs
 |       |   |-- LyricsChangedEventArgs.cs
 |       |   |-- LyricsLookupStatus.cs
 |       |   |-- LyricsResult.cs
@@ -94,6 +96,10 @@ SpotifyLyricsOverlay/
 |       |-- App.xaml.cs
 |       `-- SpotifyLyricsOverlay.App.csproj
 |-- SpotifyLyricsOverlay.sln
+|-- tests/
+|   `-- SpotifyLyricsOverlay.Tests/
+|       |-- LrcParserTests.cs
+|       `-- SpotifyLyricsOverlay.Tests.csproj
 |-- .editorconfig
 |-- .gitignore
 `-- README.md
@@ -106,6 +112,10 @@ SpotifyLyricsOverlay reads playback metadata locally through Windows media sessi
 ## Lyrics Provider
 
 Lyrics are retrieved from LRCLIB using its public `/api/get` and `/api/search` endpoints. The app sends track title, artist, album, and duration when available, uses a long-lived `HttpClient`, includes a SpotifyLyricsOverlay User-Agent, applies a request timeout, and cancels stale lyric requests when the Spotify track changes. Synchronized lyrics are preferred when available; plain lyrics are used as an honest fallback. LRCLIB responses are not cached yet.
+
+## LRC Parsing
+
+Synchronized LRC text is parsed into timestamped lyric lines before display. The parser supports multiple timestamps per line, two- and three-digit fractional timestamps, offset metadata, duplicate timestamps, out-of-order input, malformed-line tolerance, blank timestamped lines, Unicode text, and right-to-left text.
 
 ## Spotify Affiliation
 
