@@ -15,7 +15,6 @@
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
-        Opacity="{Binding Settings.OverlayOpacity}"
         Topmost="{Binding Settings.IsAlwaysOnTop}"
         ShowInTaskbar="False"
         ResizeMode="NoResize"
@@ -27,170 +26,301 @@
         <helpers:ByteArrayToImageSourceConverter x:Key="ByteArrayToImageSourceConverter" />
         <helpers:MinimumIntegerToVisibilityConverter x:Key="MinimumIntegerToVisibilityConverter" />
 
-        <Style x:Key="HeaderIconButtonStyle"
+        <Style x:Key="FlatHeaderButtonStyle"
                TargetType="{x:Type Button}">
             <Setter Property="Width"
-                    Value="30" />
+                    Value="26" />
             <Setter Property="Height"
-                    Value="30" />
+                    Value="28" />
             <Setter Property="Margin"
-                    Value="2,0" />
+                    Value="1,0" />
             <Setter Property="Padding"
                     Value="0" />
-            <Setter Property="Foreground"
-                    Value="#F8FAFC" />
             <Setter Property="Background"
                     Value="Transparent" />
             <Setter Property="BorderBrush"
                     Value="Transparent" />
-            <Setter Property="FontSize"
-                    Value="15" />
-            <Setter Property="FontWeight"
-                    Value="SemiBold" />
             <Setter Property="Cursor"
                     Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </Window.Resources>
-    <Border Margin="12"
-            Padding="10,10,14,18"
-            Background="#EE111418"
-            CornerRadius="16"
-            AutomationProperties.Name="Floating lyrics overlay"
-            AutomationProperties.HelpText="Displays the current Spotify track and synchronized lyric lines."
-            MouseLeftButtonDown="OnOverlayMouseLeftButtonDown">
-        <Border.Effect>
+
+    <Grid Margin="12"
+          AutomationProperties.Name="Floating lyrics overlay"
+          AutomationProperties.HelpText="Displays the current Spotify track and synchronized lyric lines.">
+        <Grid.Effect>
             <DropShadowEffect BlurRadius="20"
                               Direction="270"
                               Opacity="0.35"
                               ShadowDepth="4"
                               Color="#000000" />
-        </Border.Effect>
+        </Grid.Effect>
 
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
+                <RowDefinition Height="52" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <Grid Grid.Row="0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="24" />
-                    <ColumnDefinition Width="46" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="98" />
-                </Grid.ColumnDefinitions>
+            <Border Grid.Row="0"
+                    Background="#000000"
+                    CornerRadius="6"
+                    MouseLeftButtonDown="OnOverlayMouseLeftButtonDown">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="28" />
+                        <ColumnDefinition Width="44" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="126" />
+                    </Grid.ColumnDefinitions>
 
-                <Button Grid.Column="0"
-                        Width="22"
-                        Height="22"
-                        HorizontalAlignment="Left"
-                        VerticalAlignment="Top"
-                        Padding="0"
-                        AutomationProperties.Name="Hide lyrics overlay"
-                        AutomationProperties.HelpText="Hides the lyrics overlay without closing the application."
-                        Background="Transparent"
-                        BorderBrush="Transparent"
-                        Command="{Binding HideOverlayCommand}"
-                        Content="X"
-                        FontSize="14"
-                        Foreground="#F8FAFC"
-                        ToolTip="Hide lyrics overlay" />
-
-                <Border Grid.Column="1"
-                        Width="40"
-                        Height="40"
-                        Margin="0,0,8,0"
-                        Background="#20242A"
-                        CornerRadius="4"
-                        ClipToBounds="True">
-                    <Grid>
-                        <TextBlock HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"
-                                   Text="♪"
-                                   FontSize="18"
-                                   Foreground="#8B949E" />
-                        <Image Source="{Binding ArtworkBytes, Converter={StaticResource ByteArrayToImageSourceConverter}}"
-                               Stretch="UniformToFill" />
-                    </Grid>
-                </Border>
-
-                <StackPanel Grid.Column="2"
-                            Margin="0,0,12,0"
-                            VerticalAlignment="Center">
-                    <TextBlock Text="{Binding TrackTitle}"
-                               AutomationProperties.Name="{Binding TrackTitle}"
-                               FontSize="14"
-                               FontWeight="SemiBold"
-                               Foreground="#F8FAFC"
-                               TextTrimming="CharacterEllipsis" />
-                    <TextBlock Margin="0,3,0,0"
-                               Text="{Binding ArtistName}"
-                               AutomationProperties.Name="{Binding ArtistName}"
-                               FontSize="12"
-                               Foreground="#CBD5E1"
-                               TextTrimming="CharacterEllipsis" />
-                </StackPanel>
-
-                <StackPanel Grid.Column="3"
-                            HorizontalAlignment="Right"
-                            VerticalAlignment="Center"
-                            Orientation="Horizontal">
-                    <Button Style="{StaticResource HeaderIconButtonStyle}"
-                            AutomationProperties.Name="Previous Spotify track"
-                            AutomationProperties.HelpText="Skips to the previous Spotify track when Spotify allows it."
-                            Command="{Binding SkipPreviousCommand}"
-                            Content="⏮"
-                            ToolTip="Previous track" />
-                    <Button Width="36"
-                            Height="36"
-                            Margin="4,0"
+                    <Button Grid.Column="0"
+                            Width="20"
+                            Height="20"
+                            Margin="0,2,0,0"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Top"
                             Padding="0"
-                            AutomationProperties.Name="{Binding TogglePlayPauseText}"
-                            AutomationProperties.HelpText="Toggles Spotify playback when Spotify allows it."
-                            Background="#F8FAFC"
-                            BorderBrush="#F8FAFC"
-                            Command="{Binding TogglePlayPauseCommand}"
-                            Content="{Binding TogglePlayPauseGlyph}"
-                            FontSize="16"
-                            FontWeight="SemiBold"
-                            Foreground="#111418"
-                            ToolTip="{Binding TogglePlayPauseText}" />
-                    <Button Style="{StaticResource HeaderIconButtonStyle}"
-                            AutomationProperties.Name="Next Spotify track"
-                            AutomationProperties.HelpText="Skips to the next Spotify track when Spotify allows it."
-                            Command="{Binding SkipNextCommand}"
-                            Content="⏭"
-                            ToolTip="Next track" />
-                </StackPanel>
-            </Grid>
+                            AutomationProperties.Name="Hide lyrics overlay"
+                            AutomationProperties.HelpText="Hides the lyrics overlay without closing the application."
+                            Background="Transparent"
+                            BorderBrush="Transparent"
+                            Command="{Binding HideOverlayCommand}"
+                            ToolTip="Hide lyrics overlay">
+                        <Path Width="11"
+                              Height="11"
+                              Data="M 0 0 L 11 11 M 11 0 L 0 11"
+                              Stretch="Fill"
+                              Stroke="#FFFFFF"
+                              StrokeEndLineCap="Round"
+                              StrokeStartLineCap="Round"
+                              StrokeThickness="1.5" />
+                    </Button>
 
-            <StackPanel Grid.Row="1"
-                        Margin="14,18,14,0"
-                        VerticalAlignment="Center">
-                <TextBlock Text="{Binding PreviousLine}"
-                           AutomationProperties.Name="{Binding PreviousLine}"
-                           FontSize="{Binding Settings.SecondaryLyricFontSize}"
-                           Foreground="#B6C2D0"
-                           TextAlignment="Center"
-                           Visibility="{Binding Settings.VisibleLyricLines, Converter={StaticResource MinimumIntegerToVisibilityConverter}, ConverterParameter=3}"
-                           TextWrapping="Wrap" />
-                <TextBlock Margin="0,8,0,8"
-                           Text="{Binding CurrentLine}"
-                           AutomationProperties.LiveSetting="Polite"
-                           AutomationProperties.Name="{Binding CurrentLine}"
-                           FontSize="{Binding Settings.CurrentLyricFontSize}"
-                           FontWeight="SemiBold"
-                           Foreground="#FFFFFF"
-                           TextAlignment="Center"
-                           TextWrapping="Wrap" />
-                <TextBlock Text="{Binding NextLine}"
-                           AutomationProperties.Name="{Binding NextLine}"
-                           FontSize="{Binding Settings.SecondaryLyricFontSize}"
-                           Foreground="#B6C2D0"
-                           TextAlignment="Center"
-                           Visibility="{Binding Settings.VisibleLyricLines, Converter={StaticResource MinimumIntegerToVisibilityConverter}, ConverterParameter=2}"
-                           TextWrapping="Wrap" />
-            </StackPanel>
+                    <Grid Grid.Column="0"
+                          Width="12"
+                          Height="18"
+                          Margin="0,26,0,0"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Top">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition />
+                            <RowDefinition />
+                            <RowDefinition />
+                        </Grid.RowDefinitions>
+                        <Ellipse Grid.Row="0"
+                                 Grid.Column="0"
+                                 Width="2.4"
+                                 Height="2.4"
+                                 Fill="#AEB6C2" />
+                        <Ellipse Grid.Row="0"
+                                 Grid.Column="1"
+                                 Width="2.4"
+                                 Height="2.4"
+                                 Fill="#AEB6C2" />
+                        <Ellipse Grid.Row="1"
+                                 Grid.Column="0"
+                                 Width="2.4"
+                                 Height="2.4"
+                                 Fill="#AEB6C2" />
+                        <Ellipse Grid.Row="1"
+                                 Grid.Column="1"
+                                 Width="2.4"
+                                 Height="2.4"
+                                 Fill="#AEB6C2" />
+                        <Ellipse Grid.Row="2"
+                                 Grid.Column="0"
+                                 Width="2.4"
+                                 Height="2.4"
+                                 Fill="#AEB6C2" />
+                        <Ellipse Grid.Row="2"
+                                 Grid.Column="1"
+                                 Width="2.4"
+                                 Height="2.4"
+                                 Fill="#AEB6C2" />
+                    </Grid>
+
+                    <Border Grid.Column="1"
+                            Width="36"
+                            Height="36"
+                            Margin="0,8,8,8"
+                            Background="#FF6A1A"
+                            CornerRadius="6">
+                        <Border CornerRadius="6">
+                            <Border.Background>
+                                <ImageBrush ImageSource="{Binding ArtworkBytes, Converter={StaticResource ByteArrayToImageSourceConverter}}"
+                                            Stretch="UniformToFill" />
+                            </Border.Background>
+                        </Border>
+                    </Border>
+
+                    <StackPanel Grid.Column="2"
+                                Margin="0,0,8,0"
+                                VerticalAlignment="Center">
+                        <TextBlock Text="{Binding TrackTitle}"
+                                   AutomationProperties.Name="{Binding TrackTitle}"
+                                   FontSize="14"
+                                   FontWeight="SemiBold"
+                                   Foreground="#FFFFFF"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Margin="0,3,0,0"
+                                   Text="{Binding ArtistName}"
+                                   AutomationProperties.Name="{Binding ArtistName}"
+                                   FontSize="12"
+                                   Foreground="#B8BDC6"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="3"
+                                Margin="0,0,8,0"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Orientation="Horizontal">
+                        <Button Width="20"
+                                Height="20"
+                                Margin="0,0,5,0"
+                                Padding="0"
+                                AutomationProperties.Name="Add action"
+                                AutomationProperties.HelpText="Compact-player action button."
+                                Background="Transparent"
+                                BorderBrush="Transparent"
+                                Cursor="Hand"
+                                ToolTip="Action">
+                            <Grid>
+                                <Ellipse Width="16"
+                                         Height="16"
+                                         Stroke="#D7DEE8"
+                                         StrokeThickness="1.5" />
+                                <Path Width="8"
+                                      Height="8"
+                                      Data="M 4 0 L 4 8 M 0 4 L 8 4"
+                                      Stretch="Fill"
+                                      Stroke="#D7DEE8"
+                                      StrokeEndLineCap="Round"
+                                      StrokeStartLineCap="Round"
+                                      StrokeThickness="1.4" />
+                            </Grid>
+                        </Button>
+
+                        <Button Style="{StaticResource FlatHeaderButtonStyle}"
+                                AutomationProperties.Name="Previous Spotify track"
+                                AutomationProperties.HelpText="Skips to the previous Spotify track when Spotify allows it."
+                                Command="{Binding SkipPreviousCommand}"
+                                ToolTip="Previous track">
+                            <Grid Width="16"
+                                  Height="16">
+                                <Path Data="M 4 2 L 4 14"
+                                      Stroke="#D7DEE8"
+                                      StrokeThickness="2.3" />
+                                <Path Data="M 13 2 L 5 8 L 13 14 Z"
+                                      Fill="#D7DEE8" />
+                            </Grid>
+                        </Button>
+
+                        <Button Width="36"
+                                Height="36"
+                                Margin="4,0"
+                                Padding="0"
+                                AutomationProperties.Name="{Binding TogglePlayPauseText}"
+                                AutomationProperties.HelpText="Toggles Spotify playback when Spotify allows it."
+                                Background="#F8FAFC"
+                                BorderBrush="#F8FAFC"
+                                Command="{Binding TogglePlayPauseCommand}"
+                                Cursor="Hand"
+                                ToolTip="{Binding TogglePlayPauseText}">
+                            <Button.Template>
+                                <ControlTemplate TargetType="{x:Type Button}">
+                                    <Border Background="#F8FAFC"
+                                            CornerRadius="18">
+                                        <ContentPresenter HorizontalAlignment="Center"
+                                                          VerticalAlignment="Center" />
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                            <Grid Width="15"
+                                  Height="18">
+                                <Rectangle Width="5"
+                                           Height="18"
+                                           HorizontalAlignment="Left"
+                                           Fill="#111418"
+                                           RadiusX="1"
+                                           RadiusY="1" />
+                                <Rectangle Width="5"
+                                           Height="18"
+                                           HorizontalAlignment="Right"
+                                           Fill="#111418"
+                                           RadiusX="1"
+                                           RadiusY="1" />
+                            </Grid>
+                        </Button>
+
+                        <Button Style="{StaticResource FlatHeaderButtonStyle}"
+                                AutomationProperties.Name="Next Spotify track"
+                                AutomationProperties.HelpText="Skips to the next Spotify track when Spotify allows it."
+                                Command="{Binding SkipNextCommand}"
+                                ToolTip="Next track">
+                            <Grid Width="16"
+                                  Height="16">
+                                <Path Data="M 3 2 L 11 8 L 3 14 Z"
+                                      Fill="#D7DEE8" />
+                                <Path Data="M 12 2 L 12 14"
+                                      Stroke="#D7DEE8"
+                                      StrokeThickness="2.3" />
+                            </Grid>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="1"
+                    Margin="0,8,0,0"
+                    Padding="24,12,24,24"
+                    Background="#EE111418"
+                    CornerRadius="10"
+                    Opacity="{Binding Settings.OverlayOpacity}"
+                    MouseLeftButtonDown="OnOverlayMouseLeftButtonDown">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding PreviousLine}"
+                               AutomationProperties.Name="{Binding PreviousLine}"
+                               FontSize="{Binding Settings.SecondaryLyricFontSize}"
+                               Foreground="#B6C2D0"
+                               TextAlignment="Center"
+                               Visibility="{Binding Settings.VisibleLyricLines, Converter={StaticResource MinimumIntegerToVisibilityConverter}, ConverterParameter=3}"
+                               TextWrapping="Wrap" />
+                    <TextBlock Margin="0,8,0,8"
+                               Text="{Binding CurrentLine}"
+                               AutomationProperties.LiveSetting="Polite"
+                               AutomationProperties.Name="{Binding CurrentLine}"
+                               FontSize="{Binding Settings.CurrentLyricFontSize}"
+                               FontWeight="SemiBold"
+                               Foreground="#FFFFFF"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding NextLine}"
+                               AutomationProperties.Name="{Binding NextLine}"
+                               FontSize="{Binding Settings.SecondaryLyricFontSize}"
+                               Foreground="#B6C2D0"
+                               TextAlignment="Center"
+                               Visibility="{Binding Settings.VisibleLyricLines, Converter={StaticResource MinimumIntegerToVisibilityConverter}, ConverterParameter=2}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
 
             <primitives:Thumb Grid.Row="1"
                               Width="22"
@@ -215,5 +345,5 @@
                 </primitives:Thumb.Template>
             </primitives:Thumb>
         </Grid>
-    </Border>
+    </Grid>
 </Window>
