@@ -16,6 +16,7 @@ public sealed class LyricsOverlayViewModel : INotifyPropertyChanged, IDisposable
     private readonly ILyricsLookupService _lyricsLookupService;
     private readonly ILyricsSynchronizationService _lyricsSynchronizationService;
     private TrackInfo _currentTrack = TrackInfo.SpotifyNotDetected;
+    private bool _isSettingsPanelVisible;
 
     public LyricsOverlayViewModel(
         IOverlayWindowService overlayWindowService,
@@ -35,6 +36,7 @@ public sealed class LyricsOverlayViewModel : INotifyPropertyChanged, IDisposable
         _lyricsLookupService.LyricsChanged += OnLyricsChanged;
         _lyricsSynchronizationService.LinesChanged += OnSynchronizedLinesChanged;
         HideOverlayCommand = new RelayCommand(_ => _overlayWindowService.Hide());
+        ToggleOverlaySettingsCommand = new RelayCommand(_ => ToggleOverlaySettings());
         TogglePlayPauseCommand = new RelayCommand(_ => _ = _mediaSessionService.TogglePlayPauseAsync(CancellationToken.None));
         SkipNextCommand = new RelayCommand(_ => _ = _mediaSessionService.SkipNextAsync(CancellationToken.None));
         SkipPreviousCommand = new RelayCommand(_ => _ = _mediaSessionService.SkipPreviousAsync(CancellationToken.None));
@@ -54,11 +56,31 @@ public sealed class LyricsOverlayViewModel : INotifyPropertyChanged, IDisposable
 
     public string TogglePlayPauseText => _currentTrack.PlaybackStatus == PlaybackStatus.Playing ? "Pause" : "Play";
 
+    public bool IsSettingsPanelVisible
+    {
+        get => _isSettingsPanelVisible;
+        private set
+        {
+            if (_isSettingsPanelVisible == value)
+            {
+                return;
+            }
+
+            _isSettingsPanelVisible = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(OverlayModeButtonText));
+        }
+    }
+
+    public string OverlayModeButtonText => IsSettingsPanelVisible ? "Back to lyrics" : "Overlay settings";
+
     public string TogglePlayPauseGlyph => _currentTrack.PlaybackStatus == PlaybackStatus.Playing ? "⏸" : "▶";
 
     public OverlaySettingsViewModel Settings { get; }
 
     public ICommand HideOverlayCommand { get; }
+
+    public ICommand ToggleOverlaySettingsCommand { get; }
 
     public ICommand TogglePlayPauseCommand { get; }
 
@@ -116,6 +138,11 @@ public sealed class LyricsOverlayViewModel : INotifyPropertyChanged, IDisposable
         OnPropertyChanged(nameof(PreviousLine));
         OnPropertyChanged(nameof(CurrentLine));
         OnPropertyChanged(nameof(NextLine));
+    }
+
+    private void ToggleOverlaySettings()
+    {
+        IsSettingsPanelVisible = !IsSettingsPanelVisible;
     }
 
     private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
