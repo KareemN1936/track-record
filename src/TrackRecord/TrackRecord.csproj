@@ -8,6 +8,7 @@
     <Product>Track Record</Product>
     <AssemblyTitle>Track Record</AssemblyTitle>
     <Authors>Track Record contributors</Authors>
+    <Copyright>Copyright (c) 2026 Kareem Naous. MIT License.</Copyright>
     <Description>A study timer that turns every song you study to into a coloured tab.</Description>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

@@ -18,13 +18,13 @@ No two sessions look the same, and all of them stay on your desk, in one book pe
 - **It never cuts off a song.** When the time runs out in the middle of one, you get to hear the end.
 - **It never punishes you.** Nothing dies, no streak breaks. Pause it, end early, go over time: what you did counts. So does studying in silence.
 - **It costs next to nothing.** See [the numbers](#performance).
-- **Free, with no account, no ads and no tracking.** Your sessions stay on your PC.
+- **Free and open source, with no account, no ads and no tracking.** Your sessions stay on your PC.
 
 ## Use it
 
 Needs Windows 10 (2004) or later, 64-bit. A session hears any player that shows up in the Windows volume flyout: Spotify, YouTube in a browser, Apple Music and most others.
 
-1. Start `TrackRecord.exe`. There is nothing to install. The desk opens.
+1. [Download `TrackRecord.exe`](../../releases/latest) and start it. There is nothing to install. The desk opens.
 2. Name a subject, choose how long, and press **Start**.
 3. Play something. Or don't.
 
@@ -129,6 +129,10 @@ dotnet publish src/TrackRecord -p:PublishProfile=Portable
 ```
 
 The app appears in `artifacts/track-record`. [Architecture](docs/ARCHITECTURE.md) explains how the code is organised, [Contributing](CONTRIBUTING.md) how to help.
+
+## License
+
+[MIT](LICENSE). What the app is built with is listed in [third-party notices](THIRD-PARTY-NOTICES.md).
 
 ## Legal
 
