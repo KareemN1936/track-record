@@ -1,39 +1,19 @@
-# Build results
+# Build output
 bin/
 obj/
 artifacts/
-publish/
-
-# Visual Studio
-.vs/
-*.user
-*.suo
-*.userosscache
-*.sln.docstates
-
-# Test output
 TestResults/
-coverage/
-*.coverage
-*.coveragexml
 
-# Rider
+# Editors
+.vs/
+.vscode/
 .idea/
+*.user
 
-# Visual Studio Code
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
-
-# NuGet
-*.nupkg
-packages/
-
-# Logs
-*.log
-
-# Local application data
+# Never anyone's own data
 settings.json
-cache/
+pages.json
+desk.json
+session.json
+songs.json
+*.log

@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TrackRecord/TrackRecord.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TrackRecord.Tests/TrackRecord.Tests.csproj" />
+  </Folder>
+</Solution>
