@@ -1,0 +1,29 @@
+name: Something is broken
+description: Tell us what went wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you see, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11, 25H2
+    validations:
+      required: true
+  - type: input
+    id: player
+    attributes:
+      label: Where does your music come from?
+      placeholder: Spotify, YouTube in Chrome, ...
+  - type: textarea
+    id: crash
+    attributes:
+      label: Crash note
+      description: "If the app closed by itself, paste the text of `%LocalAppData%\\Track Record\\last-crash.txt`."
+      render: text

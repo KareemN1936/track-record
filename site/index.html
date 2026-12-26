@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Track Record, the study timer that runs on your music</title>
+<meta name="description" content="Every song you study to leaves a coloured tab. A free study timer for Windows. No account, no ads.">
+<meta name="theme-color" content="#e6e9fa">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--ink:oklch(.25 .06 275);--soft:oklch(.44 .05 275);--tint:oklch(.945 .022 275);--edge:52px;--orange:oklch(.72 .18 42);
+  --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;--text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:#fff;color:var(--ink);font:400 18px/1.55 var(--text)}
+img,svg{display:block}
+a{color:inherit}
+.sheet{margin-right:var(--edge);background:var(--tint);transition:background-color .7s}
+section{min-height:100vh;padding:clamp(72px,11vh,128px) clamp(20px,6vw,96px);display:flex;flex-direction:column;justify-content:center;gap:clamp(32px,6vh,64px)}
+h1,h2{font-family:var(--display);font-weight:700;letter-spacing:-.022em;line-height:1.02;text-wrap:balance}
+h1{font-size:clamp(44px,6.6vw,96px)}
+h2{font-size:clamp(34px,4.4vw,64px);max-width:17ch}
+p{max-width:46ch;color:var(--soft);text-wrap:pretty}
+.lead{font-size:clamp(18px,1.5vw,21px)}
+
+/* the edge: one tab for every part of this page that was read */
+.edge{position:fixed;inset:0 0 0 auto;width:var(--edge);z-index:5}
+.edge a{position:absolute;left:0;width:30px;border-radius:0 7px 7px 0;transition:top .6s cubic-bezier(.2,.8,.2,1),height .6s cubic-bezier(.2,.8,.2,1),width .35s cubic-bezier(.2,1.5,.4,1)}
+.edge a.now{width:44px}
+.edge a:hover{width:50px}
+.edge a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.names{position:fixed;right:calc(var(--edge) + 14px);top:0;z-index:4;pointer-events:none;font-size:15px}
+.names span{position:absolute;right:0;white-space:nowrap;transform:translateY(-50%);opacity:0;transition:opacity .3s}
+.ended .names span{opacity:1;transition-delay:calc(var(--i)*70ms + 200ms)}
+.ended .edge a{animation:riffle .7s calc(var(--i)*70ms) cubic-bezier(.3,1.4,.5,1)}
+@keyframes riffle{0%{width:0}55%{width:52px}}
+
+.top{position:absolute;left:clamp(20px,6vw,96px);top:28px;display:flex;align-items:center;gap:12px;font:600 19px var(--display)}
+.top img{width:176px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(32px,5vw,88px)}
+.hero .words{display:grid;gap:28px;justify-items:start}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
+.button{display:inline-block;border:0;cursor:pointer;background:var(--ink);color:#fff;font:600 17px var(--text);text-decoration:none;padding:16px 30px;border-radius:99px;transition:background-color .15s}
+.button:hover{background:oklch(.36 .1 275)}
+.button:focus-visible,.link:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.link{background:none;border:0;padding:6px 0;cursor:pointer;font:600 16px var(--text);color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.small{font-size:15px}
+
+/* the app, drawn with the same measures: 1u is one pixel in the real windows. The paper and the linen are the app's own. */
+.app{--u:1px;--grain:.06;position:relative;isolation:isolate;font-family:var(--text);color:oklch(.975 .008 var(--h));line-height:1.25;text-align:left}
+.app .face{position:absolute;inset:0;overflow:hidden;background:var(--c);border-radius:calc(18*var(--u)) 0 0 calc(18*var(--u))}
+.app .face:before,.app i:before,.book .face:before,.book i:before{content:"";position:absolute;inset:0;background:url(img/paper.png);opacity:var(--grain)}
+.app .face:after{content:"";position:absolute;inset:0;background:
+  linear-gradient(90deg,#00000042,#0000 calc(5*var(--u))),
+  linear-gradient(90deg,#fff0 calc(5*var(--u)),#ffffff0e 0,#fff0 calc(17*var(--u))),
+  linear-gradient(90deg,#fff0 calc(100% - 4px),#ffffff12 0,#ffffff12 calc(100% - 3px),#fff0 0,#fff0 calc(100% - 2px),#ffffff1f 0,#ffffff1f calc(100% - 1px),#fff0 0)}
+.app i,.book i{--grain:.11;--tuck:0;position:absolute;left:100%;z-index:-1;overflow:hidden;border-radius:0 calc(3*var(--u)) calc(3*var(--u)) 0;font-style:normal;
+  background:linear-gradient(90deg,#0000004d calc(var(--tuck)*var(--u)),#0000 calc((var(--tuck) + 13)*var(--u))),linear-gradient(#ffffff21,#0000000b),var(--t);box-shadow:inset 0 1px #ffffff4d,inset 0 -1px #00000029}
+.time{position:absolute;left:calc(20*var(--u));right:calc(14*var(--u));top:calc(27*var(--u))}
+.time .n{font:700 calc(162*var(--u))/.74 var(--display);letter-spacing:-.04em;margin-left:-.04em;color:var(--a)}
+.time .n.w{font-size:calc(62*var(--u));letter-spacing:-.03em;line-height:.95;margin:calc(-9*var(--u)) 0 0 -.02em}
+.time .u{margin-top:calc(17*var(--u));font-size:calc(14.5*var(--u));line-height:calc(21*var(--u));font-weight:600}
+.time .u span{display:block;font-weight:400;opacity:.7}
+.song{position:absolute;left:calc(20*var(--u));right:calc(14*var(--u));bottom:calc(20*var(--u));display:flex;align-items:center;gap:calc(14*var(--u))}
+.song img{width:calc(52*var(--u));border-radius:calc(7*var(--u))}
+.song b,.song em{display:block;font-style:normal;white-space:nowrap}
+.song b{font-size:calc(15*var(--u));font-weight:600}
+.song em{font-size:calc(13*var(--u));line-height:1.5;opacity:.7}
+.card{width:calc(270*var(--u));height:calc(370*var(--u))}
+
+.scene{--u:min(1.08px,calc((100vw - var(--edge) - 44px)/496));position:relative;width:calc(496*var(--u));height:calc(500*var(--u))}
+.scene .app{--u:inherit}
+.scene .card{position:absolute;left:calc(98*var(--u));top:calc(65*var(--u));transition:opacity .16s}
+.page{position:absolute;left:0;top:0;width:calc(300*var(--u));height:calc(500*var(--u))}
+.page .time{left:calc(24*var(--u))}
+.page .time .n{color:inherit}
+.page .note{margin-top:calc(10*var(--u));font-size:calc(13*var(--u));opacity:.7}
+.page i{--tuck:10;left:calc(100% - 10*var(--u));display:flex;align-items:center;padding-left:calc(24*var(--u));font-size:calc(13*var(--u));font-weight:600;white-space:nowrap;cursor:default;transition:transform .18s cubic-bezier(.3,1.4,.5,1)}
+.page i:hover{--tuck:2;transform:translateX(calc(8*var(--u)))}
+.page .again{position:absolute;left:calc(24*var(--u));right:calc(24*var(--u));bottom:calc(24*var(--u));height:calc(44*var(--u));background:oklch(.93 .015 275);color:oklch(.285 .085 275);border:0;border-radius:99px;font:600 calc(14.5*var(--u)) var(--text);cursor:pointer}
+.scene .page{opacity:0;pointer-events:none;transform:translate(calc(83*var(--u)),0) scale(.9,.74)}
+.scene .page>*:not(.face){opacity:0}
+.scene.open .card{opacity:0;pointer-events:none}
+.scene.open .page{opacity:1;pointer-events:auto;transform:none;transition:transform .36s cubic-bezier(.2,.9,.2,1),opacity .08s}
+.scene.open .page>*:not(.face){opacity:1;transition:opacity .3s .3s}
+.scene.open .page i{transition:transform .18s cubic-bezier(.3,1.4,.5,1);animation:out .5s calc(var(--i)*62ms + 440ms) cubic-bezier(.2,1.2,.4,1) backwards}
+@keyframes out{0%{transform:translateX(-100%)}}
+
+.hour{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:44px clamp(36px,4.2vw,72px)}
+.hour .card{--u:min(.86px,calc((100vw - var(--edge) - 40px)/320))}
+.hour figcaption{margin-top:16px;color:var(--soft);font-size:16px}
+
+.shelf{max-width:100%}
+.books{position:relative;display:inline-flex;align-items:flex-end;gap:46px;padding:0 44px 0 10px}
+.books:after{content:"";position:absolute;left:0;right:0;top:100%;height:9px;border-radius:2px;background:oklch(.87 .035 170);box-shadow:inset 0 1px #fff9,0 9px 9px -5px #0002}
+.book{--u:1.36px;--grain:.14;position:relative;isolation:isolate;flex:none;width:calc(106*var(--u));height:calc(168*var(--u));color:oklch(.25 .04 var(--h))}
+.book.open{width:calc(142*var(--u));height:calc(206*var(--u));color:#fff}
+.book .face{position:absolute;inset:0;overflow:hidden;background:var(--c);border-radius:calc(6*var(--u)) 0 0 calc(3*var(--u))}
+.book:before{content:"";position:absolute;inset:calc(5*var(--u)) 0 0 calc(3*var(--u));z-index:-2;box-shadow:0 0 calc(10*var(--u)) #0003}
+.book.open:before{box-shadow:0 0 calc(18*var(--u)) #0005}
+.book .face:before{background:url(img/linen.png)}
+.book .face:after{content:"";position:absolute;inset:0;opacity:.55;box-shadow:inset 0 1px #fff6,inset -1px 0 #0000004d;background:
+  linear-gradient(90deg,#0000004d,#0000 calc(4*var(--u))),
+  linear-gradient(90deg,#fff0 calc(3*var(--u)),#ffffff30 0,#fff0 calc(10*var(--u))),
+  linear-gradient(90deg,#0000 calc(9*var(--u)),#00000057 calc(12*var(--u)),#0000 calc(15*var(--u))),
+  linear-gradient(#ffffff17,#00000024)}
+.book.open .face:after{opacity:1}
+.book strong,.book span{position:absolute;left:calc(20*var(--u));right:6px}
+.book strong{top:calc(16*var(--u));font:600 calc(14.5*var(--u))/1.3 var(--text)}
+.book.open strong{left:calc(24*var(--u));font-size:calc(18*var(--u))}
+.book span{bottom:calc(14*var(--u));font-size:calc(12.5*var(--u));opacity:.8}
+.book.open span{left:calc(24*var(--u))}
+.book i{transition:width .15s}
+.book i:hover{width:calc(30*var(--u))!important}
+
+.never{list-style:none;padding:0;font:700 clamp(30px,4.3vw,62px)/1.14 var(--display);letter-spacing:-.02em;display:grid;gap:.2em}
+#never{gap:0}#never h2{font-size:clamp(30px,4.3vw,62px);line-height:1.14;color:var(--soft);opacity:.62;margin-bottom:.2em}#never .cost{margin:56px 0 36px}
+.cost{display:flex;flex-wrap:wrap;gap:24px 64px}
+.cost div{max-width:30ch}
+.cost strong{display:block;font:700 34px/1.2 var(--display);letter-spacing:-.02em}
+
+.pause{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:center}
+.pause>div:last-child{display:grid;gap:24px}
+.rest{--u:min(1px,calc((100vw - var(--edge) - 40px)/340));--grain:.034;color:oklch(.24 .012 214);width:calc(340*var(--u));height:calc(460*var(--u));filter:drop-shadow(0 10px 24px #0002)}
+.rest .face:after{background:linear-gradient(90deg,#00000014,#0000 calc(5*var(--u))),linear-gradient(90deg,#fff0 calc(5*var(--u)),#fff6 0,#fff0 calc(17*var(--u)))}
+.rest .time{display:flex;align-items:flex-end;gap:calc(16*var(--u))}
+.rest .time .n{font-size:calc(66*var(--u))}
+.rest .time .u{margin:0 0 calc(-3*var(--u))}
+.rest ol{list-style:none;padding:0;position:absolute;left:calc(20*var(--u));right:calc(24*var(--u));top:calc(136*var(--u));font-weight:600;font-size:calc(22*var(--u));line-height:1.35;display:grid;gap:calc(14*var(--u))}
+.rest li{opacity:.62}.rest li:first-child{opacity:1}
+
+.finish{justify-content:space-between;padding-top:44px}
+.finish .big{font:700 clamp(150px,25vw,330px)/.76 var(--display);letter-spacing:-.05em;margin-left:-.04em;font-variant-numeric:lining-nums}
+.finish .what{font-size:22px;line-height:1.35;margin-top:32px;color:var(--ink);font-weight:600}
+.finish .what span{display:block;font-weight:400;color:var(--soft)}
+.finish .end{display:grid;gap:22px;justify-items:start}
+footer{font-size:14px;color:var(--soft);max-width:62ch}
+
+@media(max-width:1180px){.hour{grid-template-columns:repeat(2,auto)}}
+@media(max-width:920px){.hero,.pause{grid-template-columns:minmax(0,1fr)}.hero{padding-top:110px}}
+@media(max-width:620px){:root{--edge:30px}body{font-size:17px}.edge a{width:16px}.edge a.now{width:25px}.edge a:hover{width:28px}@keyframes riffle{0%{width:0}55%{width:29px}}
+  .hour{display:flex;gap:44px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -20px;padding:0 44px 0 20px}.hour figure{scroll-snap-align:start;scroll-margin-left:20px;flex:none}.hour .card{--u:.86px}.button{padding:15px 24px;white-space:nowrap}.book{--u:1.1px}.shelf{max-width:none;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:16px 20px 22px}.books{gap:34px}.names{font-size:13px;right:calc(var(--edge) + 8px)}.finish .end,.finish .what{max-width:calc(100vw - 190px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="sheet">
+
+<section class="hero" id="hello" data-name="Hello" data-tab="oklch(.72 .18 42)" data-tint="oklch(.945 .022 275)">
+  <div class="top"><img src="logo.svg" alt="Track Record"></div>
+  <div class="words">
+    <h1>Every song you study to leaves a mark.</h1>
+    <p class="lead">Track Record is a free study timer for Windows. Put on your own music and get to work. Each song becomes a coloured tab, and when the time is up, your page opens.</p>
+    <div class="act"><a class="button get" href="https://github.com/KareemN1936/track-record/releases/latest">Download for Windows</a><button class="link send" hidden>Send it to my laptop</button></div>
+    <p class="small">No account, no ads. Works with Spotify, YouTube and most other players.</p>
+  </div>
+  <div class="scene" id="scene" role="img" aria-label="A study session ends: a page opens with the number 50 and thirteen coloured tabs, one for each song"></div>
+</section>
+
+<section id="hour" data-name="One hour" data-tab="oklch(.82 .15 88)" data-tint="oklch(.95 .035 88)">
+  <h2>It takes the colour of whatever is playing.</h2>
+  <div class="hour" id="cards"></div>
+  <p>A small window at the edge of your screen keeps the time. If the hour runs out in the middle of a song, you get to hear the end of it.</p>
+</section>
+
+<section id="desk" data-name="The desk" data-tab="oklch(.78 .12 170)" data-tint="oklch(.95 .025 170)">
+  <h2>One book for each subject.</h2>
+  <div class="shelf"><div class="books" id="books"></div></div>
+  <p>Every session puts a tab in its book. Open any of them later and see what that evening sounded like.</p>
+</section>
+
+<section id="never" data-name="Never" data-tab="oklch(.74 .15 8)" data-tint="oklch(.95 .022 8)">
+  <h2>It will never</h2>
+  <ul class="never">
+    <li>stop your music</li>
+    <li>punish you for a break</li>
+    <li>count a streak</li>
+    <li>ask who you are</li>
+    <li>show you an ad</li>
+  </ul>
+  <div class="cost">
+    <div><strong>0.1%</strong>of one processor core while you study, on a laptop from 2018.</div>
+    <div><strong>30 MB</strong>of memory. One browser tab usually needs more.</div>
+  </div>
+  <p>One thing it can't do either: keep you off your phone. That part is still you.</p>
+</section>
+
+<section class="pause" id="pause" data-name="Break" data-tab="oklch(.72 .1 230)" data-tint="oklch(.85 .05 226)">
+  <div class="app card rest" style="--h:214;--c:oklch(.955 .009 214);--a:oklch(.52 .06 214)">
+    <div class="face"></div>
+    <div class="time"><div class="n">4</div><div class="u"><span>minutes left</span>Break</div></div>
+    <ol><li>and let the harbour talk</li><li>It only ever says goodnight</li><li>Leave the window open wide</li></ol>
+    <div class="song"><img src="img/tide.jpg" alt=""><div><b>Low Tide Radio</b><em>Paper Lanterns</em></div></div>
+  </div>
+  <div>
+    <h2>On your break, the lyrics come back.</h2>
+    <p>While you work they stay away, because words get in the way of reading. In the break they float beside your music, in time with it. The number on top counts the minutes you have left.</p>
+  </div>
+</section>
+
+<section class="finish" id="finish" data-name="The end" data-tab="oklch(.7 .13 300)" data-tint="oklch(.945 .022 300)">
+  <div>
+    <div class="big" id="count">1</div>
+    <p class="what"><span id="unit">minute of</span>reading about Track Record</p>
+  </div>
+  <div class="end">
+    <p>The tabs on the right are the parts of this page, as tall as the time you gave them. Your songs do the same.</p>
+    <div class="act"><a class="button get" href="https://github.com/KareemN1936/track-record/releases/latest">Download for Windows</a><button class="link send" hidden>Send it to my laptop</button></div>
+    <footer>Free and open source. Needs Windows 10 or 11. Track Record is an independent project and is not affiliated with Spotify. Songs, names and covers on this page are invented. This page counts seconds on your device only and sends nothing.</footer>
+  </div>
+</section>
+</main>
+
+<nav class="edge" id="edge" aria-label="Parts of this page"></nav>
+<div class="names" id="names" aria-hidden="true"></div>
+
+<script>
+// title, artist, hue, chroma, seconds: the same invented songs as in the app's own pictures
+const songs=[["Paper Lantern","The Harbour Lights",10,.118,222],["Low Tide Radio","Paper Lanterns",214,.04,257],["Every Boat","Ferry & Co",97,.138,183],["Window Seat","Ana Merle",260,.153,286],["Small Hours","Ana Merle",355,.158,207],["Grey Matter","Common Room",69,0,154],["Northbound","Ferry & Co",250,.081,233],["Porch Light","June Harlow",24,.144,248],["Slow Rooms","Common Room",296,.133,192],["Kite Season","June Harlow",129,.121,227],["Night Bus","The Harbour Lights",274,.142,306],["Salt","Ana Merle",69,.045,198],["Turning Home","Paper Lanterns",184,.088,286]];
+const $=s=>document.querySelector(s),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const tab=(h,c)=>`oklch(.76 ${c<.02?.004:clamp(c*1.25,.05,.15)} ${h})`;
+const accent=(h,c)=>`oklch(.86 ${Math.min(c,.145)} ${h})`,ink=(h,c)=>`oklch(.25 ${Math.min(c*.4,.05)} ${h})`;
+const surface=(h,c)=>{const mud=Math.exp(-(((h-106)/34)**2));return `oklch(${(.285-.055*mud).toFixed(4)} ${(clamp(c*.62,.006,.085)*(1-.84*mud)).toFixed(4)} ${h})`};
+const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
+const text=s=>s.replace(/&/g,"&amp;");
+
+function tabs(list,length,top,whole,width,named){ // places them like the app does
+  let y=top;const k=length/Math.max(whole,list.reduce((s,x)=>s+x[4],0));
+  return list.map((s,i)=>{const h=s[4]*k-2.4,t=el("i","",named?text(s[0]):null);t.style.cssText=`--i:${i};--t:${tab(s[2],s[3])};top:calc(${y.toFixed(1)}*var(--u));height:calc(${h.toFixed(1)}*var(--u));width:calc(${width(i,list.length)}*var(--u));color:${ink(s[2],s[3])}`;t.title=`${s[0]}, ${s[1]}`;y+=h+2.4;return t});
+}
+function card(song,img,number,unit,played,subject="Organic chemistry"){
+  const c=el("div","app card");c.style.cssText=`--h:${song[2]};--c:${surface(song[2],song[3])};--a:${accent(song[2],song[3])}`;
+  c.innerHTML=`<div class="face"></div><div class="time"><div class="n${isNaN(number)?" w":""}">${number}</div><div class="u"><span>${unit}</span>${subject}</div></div><div class="song"><img src="img/${img}.jpg" alt=""><div><b>${text(song[0])}</b><em>${text(song[1])}</em></div></div>`;
+  c.append(...tabs(played,350,10,3000,(i,n)=>i==n-1?30:[18,23,20][i%3]));return c;
+}
+// the end of a session
+const scene=$("#scene");
+scene.append(card(songs[12],"home","Last<br>song","then you're done",songs));
+const page=el("div","app page",`<div class="face"></div><div class="time"><div class="n">50</div><div class="u"><span>minutes of</span>Organic chemistry</div><div class="note">13 songs. Third session this week.</div></div><button class="again">Watch again</button>`);
+page.style.cssText=`--h:275;--c:${surface(274,.142)}`;
+page.append(...tabs(songs,476,12,3000,i=>[186,195,204]["0121202101021"[i]],true));
+scene.append(page);
+const play=()=>{scene.classList.remove("open");setTimeout(()=>scene.classList.add("open"),1500)};
+page.querySelector(".again").onclick=play;play();
+// four moments of one hour
+[[3,"window",37,"minutes left",4,"13 minutes in"],[4,"hours",33,"minutes left",5,"17 minutes in"],[2,"boat",12,"minutes left",11,"38 minutes in"],[12,"home","Last<br>song","then you're done",13,"48 minutes in"]]
+.forEach(([s,img,n,u,k,when])=>{const f=el("figure"),list=songs.slice(0,k-1).filter(x=>x!==songs[s]).concat([songs[s]]);f.append(card(songs[s],img,n,u,list),el("figcaption","",when));$("#cards").append(f)});
+// the desk
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+[["Organic chemistry",158,"18 h 56 min",8],["Linear algebra",290,"6 h 50 min",8],["Art history",12,"5 h",7],["Statistics",235,"2 h 55 min",4]].forEach(([name,h,t,n],k)=>{
+  const b=el("div",k?"book":"book open",`<div class="face"></div><strong>${name}</strong><span>${t}</span>`);b.style.cssText=`--h:${h};--c:${k?`oklch(.82 .05 ${h})`:`oklch(.43 .09 ${h})`}`;
+  let y=9,last=-1;const room=(k?168:206)-(n<5?74:40),len=Array.from({length:n},()=>1+rnd()*1.6),f=(room-2*n)/len.reduce((a,x)=>a+x,0);
+  len.forEach((l,i)=>{let p;do p=Math.floor(rnd()*13);while(p==last||p==5);last=p;const e=el("i");e.style.cssText=`--t:${tab(songs[p][2],songs[p][3])};top:calc(${y}*var(--u));height:calc(${l*f}*var(--u));width:calc(${(k?13:18)+3*((i*7+(i/3|0))%3)}*var(--u))`;b.append(e);y+=l*f+2});$("#books").append(b)});
+
+// this page keeps its own tabs
+const parts=[...document.querySelectorAll("section")],time=parts.map(()=>0),seen=[],edge=$("#edge"),names=$("#names");let now=-1,before=performance.now(),idle=0;
+const marks=parts.map((p,i)=>{const a=el("a");a.href="#"+p.id;a.setAttribute("aria-label",p.dataset.name);a.title=p.dataset.name;a.style.cssText=`background:${p.dataset.tab};--i:${i}`;a.hidden=true;edge.append(a);const n=el("span","",p.dataset.name);n.style.setProperty("--i",i);names.append(n);return[a,n]});
+function look(){
+  const mid=innerHeight/2;let best=parts.findIndex(p=>{const r=p.getBoundingClientRect();return r.top<=mid&&r.bottom>mid});if(best<0)best=0;
+  if(best!=now){now=best;if(!seen.includes(best))seen.push(best);time[best]=Math.max(time[best],1);document.querySelector(".sheet").style.backgroundColor=parts[best].dataset.tint;marks.forEach(([a],i)=>a.classList.toggle("now",i==best));draw()}
+  document.body.classList.toggle("ended",parts.at(-1).getBoundingClientRect().top<innerHeight*.25);
+}
+function draw(){
+  const order=parts.map((_,i)=>i).filter(i=>time[i]>0),total=time.reduce((a,b)=>a+b,0),room=innerHeight-24-(order.length-1)*3,whole=Math.max(total,45),least=22;
+  let h=order.map(i=>Math.max(least,time[i]/whole*room));const over=h.reduce((a,b)=>a+b,0)-room;if(over>0){const big=h.reduce((a,b)=>a+(b-least),0);h=h.map(x=>x-(x-least)/big*over)}
+  let y=12;order.forEach((i,k)=>{const[a,n]=marks[i];a.hidden=false;a.style.top=y+"px";a.style.height=h[k]+"px";n.style.top=y+h[k]/2+"px";n.style.display="";y+=h[k]+3});
+  marks.forEach(([,n],i)=>{if(!order.includes(i))n.style.display="none"});
+  const s=Math.round(total),m=Math.floor(s/60);$("#count").textContent=s<60?s:m;$("#unit").textContent=(s<60?(s==1?"second":"seconds"):(m==1?"minute":"minutes"))+" of";
+}
+addEventListener("scroll",()=>{idle=0;look()},{passive:true});addEventListener("resize",()=>{look();draw()});addEventListener("pointermove",()=>idle=0,{passive:true});
+setInterval(()=>{const t=performance.now(),d=(t-before)/1000;before=t;idle+=d;if(document.hidden||d>3||idle>90)return;time[now]+=d;draw()},1000);
+look();
+
+// Track Record needs Windows, and many people read this on a phone.
+if(!/Windows/.test(navigator.userAgent)){document.querySelectorAll(".send").forEach(b=>{b.hidden=false;b.className="button send";b.previousElementSibling.className="link get";b.parentElement.prepend(b);
+  b.onclick=async()=>{const u=location.href.split("#")[0];try{if(navigator.share)await navigator.share({title:"Track Record",text:"The study timer for my laptop",url:u});else{await navigator.clipboard.writeText(u);b.textContent="Link copied"}}catch{}}})}
+</script>
+</body>
+</html>

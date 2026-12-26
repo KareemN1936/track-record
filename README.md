@@ -1,268 +1,141 @@
-# SpotifyLyricsOverlay
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="brand/logo/track-record-logo-on-dark.svg"><img src="brand/logo/track-record-logo.svg" alt="Track Record" width="380"></picture></h1>
 
-SpotifyLyricsOverlay is an independent Windows companion application designed to display synchronized lyrics in an always-on-top overlay while Spotify Desktop is playing.
+**Every song you study to leaves a mark.**
 
-## Current Development Status
+Track Record is a study timer for Windows that runs on your own music. Start a session, play something, and every song you hear adds a coloured tab to the page. The colour comes from its cover, the length from how long it played. When the time is up, the page opens and shows what your hour sounded like.
 
-The current version contains the application foundation, a functional overlay, Spotify Desktop media-session detection, LRCLIB lyric lookup, LRC parsing, synchronized lyric line selection, global overlay shortcuts, notification-area lifecycle support, resilient local lyrics caching, accessibility-focused UI refinements, and a lightweight diagnostics surface. It provides a main control window, a reusable always-on-top lyrics overlay, overlay dragging, bottom-right resizing, adjustable opacity, adjustable current lyric font size, persistent overlay position, persistent overlay size, persistent appearance settings, safe fallback for invalid settings, a reset-layout control, live Spotify metadata from Windows media sessions, synchronized/plain lyric retrieval, parsed lyric text, previous/current/next synchronized lyric display, click-through mode, lock-position mode, global hotkeys, close-to-tray behavior, start-minimized support, a tray menu, cache status display, a clear-cache control, keyboard-friendly overlay hiding, tooltips, automation metadata, runtime diagnostics, and non-sensitive settings/cache path display.
+![A finished session opening](docs/images/session.gif)
 
-## Screenshots
+No two sessions look the same, and all of them stay on your desk, in one book per subject.
 
-Screenshots are not committed yet. Planned screenshot slots for release notes:
+![The desk with four subjects](docs/images/desk.png)
 
-- Main control window showing Spotify metadata, lyric status, overlay settings, and diagnostics.
-- Floating always-on-top lyrics overlay with album artwork, playback controls, and previous/current/next lyric lines.
+*The songs, names and artwork in these pictures are invented.*
 
-## Features
+## What makes it different
 
-- Detects Spotify Desktop playback through Windows media sessions.
-- Displays current track title, artist, album, playback state, position, and duration.
-- Retrieves synchronized and plain lyrics from LRCLIB.
-- Parses LRC lyrics and synchronizes previous/current/next lyric lines with playback.
-- Provides a movable, resizable, transparent-capable, always-on-top overlay.
-- Shows current track artwork and compact previous/play-pause/next controls in the overlay header.
-- Supports opacity, font size, visible-line count, timing offset, always-on-top, lock-position, click-through, and start-minimized settings.
-- Persists overlay layout and appearance.
-- Caches lyric results locally and supports clearing the cache.
-- Provides global shortcuts and a notification-area tray menu.
-- Shows non-blocking diagnostics for common runtime states.
+- **It never stops your music.** Many study apps silence your player or make you use theirs. This one listens to what you already play.
+- **It never cuts off a song.** When the time runs out in the middle of one, you get to hear the end.
+- **It never punishes you.** Nothing dies, no streak breaks. Pause it, end early, go over time: what you did counts. So does studying in silence.
+- **It costs next to nothing.** See [the numbers](#performance).
+- **Free and open source, with no account, no ads and no tracking.** Your sessions stay on your PC.
 
-## Current Limitations
+## Use it
 
-- Spotify account authentication and the Spotify Web API are intentionally not used.
-- Automatic Windows startup registration is not implemented.
-- Installer packaging is not implemented; releases are portable folder publishes.
-- Album artwork, themes, translations, and lyric-provider selection are not implemented.
-- Screenshots have not yet been captured for the repository.
+Needs Windows 10 (2004) or later, 64-bit. A session hears any player that shows up in the Windows volume flyout: Spotify, YouTube in a browser, Apple Music and most others.
 
-Settings are stored for the current Windows user under the local application-data folder:
+1. [Download `TrackRecord.exe`](../../releases/latest) and start it. There is nothing to install. The desk opens.
+2. Name a subject, choose how long, and press **Start**.
+3. Play something. Or don't.
 
-```text
-%LocalAppData%\SpotifyLyricsOverlay\settings.json
-```
+The small window stays at the edge of your screen and counts the minutes.
 
-Cached lyrics are stored for the current Windows user under:
+![Four shapes of the small window during a session](docs/images/window.png)
 
-```text
-%LocalAppData%\SpotifyLyricsOverlay\cache
-```
+**In the way?** Click it with the right button and choose **Opacity**, or use the slider under **Options → Look**. The window becomes as faint as you like, and turns solid when you point at it.
 
-## Planned Core Features
+To get back to the desk later, point at that window and choose **Study**, click the icon by the clock with the right button, or start `TrackRecord.exe` again.
 
-- Detect Spotify Desktop playback on Windows.
-- Retrieve synchronized lyrics from a supported lyrics source.
-- Synchronize displayed lyrics with current playback position.
-- Provide an always-on-top lyrics overlay.
-- Support global shortcuts for common overlay actions.
-- Offer system-tray controls for background use.
+| During a session | |
+| --- | --- |
+| **Pause**, or `Ctrl+Alt+F` | Pause and continue. Outside a session it starts one with the last subject |
+| **Finish** | Open the page now; what you did counts |
+| **–**, or `Ctrl+Alt+L` | Hide the window; the session goes on |
+| Drag an edge | Turn the window into a line, a card, a column or a stage |
 
-## Technology Stack
+Focus for 25, 50 or 90 minutes, or choose **∞** and stop when you like. Any other length: turn the mouse wheel over the number. Breaks are 5, 10 or 15 minutes.
 
-- C#
-- .NET 10
-- WPF
-- Windows Desktop SDK-style project
-- System.Text.Json for local settings persistence
-- System.Text.Json for local lyrics cache persistence
-- Windows.Media.Control for Spotify Desktop media-session detection
-- HttpClient and LRCLIB for synchronized/plain lyrics lookup
+**Forgot the timer?** The line below Start adds the time up to now, with the songs you just heard.
 
-## Prerequisites
+## Look back
 
-- Windows 10 version 2004 or later.
-- .NET 10 SDK with Windows Desktop runtime support.
-- Visual Studio or another editor that supports SDK-style .NET projects and .NET 10.
+Books grow. Every hour adds paper, and 5, 10, 25, 50 and 100 hours leave a seal on the cover. Click the large book to open it.
 
-## Build Instructions
+![An open book with a calendar, the hours of a month and the songs heard most](docs/images/book.png)
 
-```powershell
-dotnet restore
-dotnet build SpotifyLyricsOverlay.sln --configuration Debug
-```
+- On the left, every session is a small piece on its day. An evening that goes on after midnight belongs to the day it began.
+- On the right are the hours of a day, a week, a month or all of it, and the songs that were there in most sessions.
+- **Edit** on a page moves a session to another subject, takes time off the end, takes a song off or deletes it. What you change can be undone while the page is open.
+- When a semester is over, click its book with the right button and choose **Put away**. Nothing in it is lost.
 
-The GitHub Actions workflow at `.github/workflows/windows-build.yml` runs restore, Release build/test, publish, `git diff --check`, and publish-output artifact upload on Windows.
+## Show it to someone
 
-## Test Instructions
+![Pictures of a session, a month and an artist](docs/images/share.png)
 
-```powershell
-dotnet test SpotifyLyricsOverlay.sln --configuration Debug
-dotnet test SpotifyLyricsOverlay.sln --configuration Release
-```
+**Share** on a page or in a book makes a picture. Copy it into a chat, drag it there, or send it through Windows. You see it first, and you can hide the subject or the name of any song. **Copy as text** gives you one line and a row of coloured squares instead.
 
-Additional documentation:
+## Keep it safe
 
-- [Architecture](docs/ARCHITECTURE.md)
-- [Privacy](docs/PRIVACY.md)
-- [Testing](docs/TESTING.md)
-- [Troubleshooting](docs/TROUBLESHOOTING.md)
-- [User Guide](docs/USER_GUIDE.md)
+Your sessions are on this PC only. Track Record keeps the last seven days it was used as copies next to them. **Options → Backup** saves everything to one file, brings one back, or keeps a fresh copy in Documents.
 
-## Run Instructions
+## Between sessions it shows lyrics
 
-```powershell
-dotnet run --project src/SpotifyLyricsOverlay.App/SpotifyLyricsOverlay.App.csproj
-```
+![Four shapes of the lyrics window](docs/images/lyrics.png)
 
-## First Use
+Outside a session, and during breaks, the same window floats the synced lyrics of what you play in Spotify. For other players, switch on **Options → Lyrics → Lyrics for any music app**. While you study they stay away, because words in your ears are enough.
 
-1. Start Spotify Desktop.
-2. Play or pause a track.
-3. Launch SpotifyLyricsOverlay.
-4. Click `Show Lyrics` or press `Ctrl+Alt+L`.
-5. Move or resize the overlay as needed.
+| Do this | To |
+| --- | --- |
+| Drag the window or its edges | Move it, change its shape |
+| Click a line | Jump to it in the song |
+| Scroll | Look ahead or back; it returns by itself |
+| `Ctrl` + scroll | Make the words larger or smaller |
+| Drop an `.lrc` or `.txt` file on it | Use your own lyrics for this song |
+| `Ctrl+Alt+M` | Find a clear spot along the edges of the screen |
+| `Ctrl+Alt+K` | Let clicks pass through; it fades under the pointer |
+| `Ctrl+Alt+↑` / `↓` | Show this song's lines later or sooner |
+| `Ctrl+Alt+H` | Learn this song by heart: some words hide until they are sung |
 
-## Publish Instructions
+Everything a shortcut does is also a switch or a button under **Options → Shortcuts**. The desk and the options can be dragged by any empty part.
 
-Create a self-contained Windows x64 folder publish under `artifacts/publish/win-x64/`:
+**Can't click the window, or can't find it?** Start `TrackRecord.exe` again. That brings a hidden window back, and opens the page with the switch if you let clicks pass through.
 
-```powershell
-dotnet publish src/SpotifyLyricsOverlay.App/SpotifyLyricsOverlay.App.csproj `
-  --configuration Release `
-  --runtime win-x64 `
-  --self-contained true `
-  /p:PublishProfile=win-x64-self-contained
-```
+Wrong lyrics? **Options → Lyrics → Try another** goes through the other versions and remembers your choice. If `Ctrl+Alt` types letters on your keyboard, the shortcuts can be switched off.
 
-## Current Project Structure
+## Performance
 
-```text
-SpotifyLyricsOverlay/
-|-- src/
-|   `-- SpotifyLyricsOverlay.App/
-|       |-- Helpers/
-|       |   |-- LrcParser.cs
-|       |   |-- RelayCommand.cs
-|       |   |-- SynchronizedLyricSelector.cs
-|       |   |-- TrackMetadataNormalizer.cs
-|       |   `-- WindowInteropHelpers.cs
-|       |-- Models/
-|       |   |-- AppSettings.cs
-|       |   |-- LyricLine.cs
-|       |   |-- LyricsCacheEntry.cs
-|       |   |-- LyricsChangedEventArgs.cs
-|       |   |-- LyricsLookupStatus.cs
-|       |   |-- LyricsResult.cs
-|       |   |-- PlaybackPositionChangedEventArgs.cs
-|       |   |-- PlaybackStateChangedEventArgs.cs
-|       |   |-- PlaybackStatus.cs
-|       |   |-- SynchronizedLyricsChangedEventArgs.cs
-|       |   `-- TrackInfo.cs
-|       |-- Services/
-|       |   |-- Lyrics/
-|       |   |   |-- ILyricsLookupService.cs
-|       |   |   |-- ILyricsProvider.cs
-|       |   |   |-- ILyricsSynchronizationService.cs
-|       |   |   |-- LrcLibLyricsProvider.cs
-|       |   |   |-- LyricsCacheService.cs
-|       |   |   |-- LyricsLookupService.cs
-|       |   |   `-- LyricsSynchronizationService.cs
-|       |   |-- Media/
-|       |   |   |-- IMediaSessionService.cs
-|       |   |   `-- SpotifyMediaSessionService.cs
-|       |   |-- DiagnosticsService.cs
-|       |   |-- IDiagnosticsService.cs
-|       |   |-- IOverlayWindowService.cs
-|       |   |-- ISettingsService.cs
-|       |   |-- JsonSettingsService.cs
-|       |   |-- GlobalHotkeyService.cs
-|       |   |-- OverlayWindowService.cs
-|       |   `-- TrayIconService.cs
-|       |-- ViewModels/
-|       |   |-- LyricsOverlayViewModel.cs
-|       |   |-- MainViewModel.cs
-|       |   `-- OverlaySettingsViewModel.cs
-|       |-- Views/
-|       |   |-- LyricsOverlayWindow.xaml
-|       |   |-- LyricsOverlayWindow.xaml.cs
-|       |   |-- MainWindow.xaml
-|       |   `-- MainWindow.xaml.cs
-|       |-- Properties/
-|       |   `-- PublishProfiles/
-|       |       `-- win-x64-self-contained.pubxml
-|       |-- App.xaml
-|       |-- App.xaml.cs
-|       `-- SpotifyLyricsOverlay.App.csproj
-|-- SpotifyLyricsOverlay.sln
-|-- docs/
-|   |-- ARCHITECTURE.md
-|   |-- IMPLEMENTATION_PLAN.md
-|   |-- PRIVACY.md
-|   |-- TESTING.md
-|   |-- TROUBLESHOOTING.md
-|   `-- USER_GUIDE.md
-|-- tests/
-|   `-- SpotifyLyricsOverlay.Tests/
-|       |-- DiagnosticsServiceTests.cs
-|       |-- JsonSettingsServiceTests.cs
-|       |-- LrcParserTests.cs
-|       |-- LyricsCacheServiceTests.cs
-|       |-- LyricsLookupServiceTests.cs
-|       |-- PlaybackPositionEstimatorTests.cs
-|       |-- SynchronizedLyricSelectorTests.cs
-|       |-- TrackMetadataNormalizerTests.cs
-|       `-- SpotifyLyricsOverlay.Tests.csproj
-|-- .github/
-|   `-- workflows/
-|       `-- windows-build.yml
-|-- AGENTS.md
-|-- .editorconfig
-|-- .gitignore
-`-- README.md
-```
+Measured on a 2018 laptop (Core i5-8265U, Windows 11):
 
-## Spotify Detection
+| | Processor | Memory |
+| --- | --- | --- |
+| Studying | about 0.1% of one core | 30 MB |
+| Showing lyrics | about 0.1% of one core | 20 MB |
 
-SpotifyLyricsOverlay reads playback metadata locally through Windows media sessions using `GlobalSystemMediaTransportControlsSessionManager`. It selects sessions whose source application identifier clearly belongs to Spotify and ignores unrelated media sessions. The app does not use Spotify account authentication and does not inspect or automate Spotify Desktop's internal user interface.
+Memory is the private working set, the figure Task Manager shows. It rises to about 35 MB for a while when a new cover arrives. Opening many books and pages one after the other can take it to 80 MB; a few seconds after the last one closes it is back at 30 MB.
 
-## Lyrics Provider
+Windows itself moves everything on screen, so the app sleeps from one minute, or one lyric line, to the next.
 
-Lyrics are retrieved from LRCLIB using its public `/api/get` and `/api/search` endpoints. The app sends track title, artist, album, and duration when available, uses a long-lived `HttpClient`, includes a SpotifyLyricsOverlay User-Agent, applies a request timeout, and cancels stale lyric requests when the Spotify track changes. Synchronized lyrics are preferred when available; plain lyrics are used as an honest fallback.
+## Good to know
 
-Lyrics data is provided by LRCLIB when available. SpotifyLyricsOverlay is an independent client and does not bundle LRCLIB data.
-
-## Lyrics Cache
-
-Successful synchronized, plain, and instrumental lyric results are cached as readable JSON files under `%LocalAppData%\SpotifyLyricsOverlay\cache`. Cache file names use stable SHA-256 hashes of normalized track identity fields rather than raw song titles. The lookup service checks the cache before contacting LRCLIB, ignores malformed or expired cache entries without crashing, and exposes a main-window control to clear cached lyrics.
-
-## LRC Parsing
-
-Synchronized LRC text is parsed into timestamped lyric lines before display. The parser supports multiple timestamps per line, two- and three-digit fractional timestamps, offset metadata, duplicate timestamps, out-of-order input, malformed-line tolerance, blank timestamped lines, Unicode text, and right-to-left text.
-
-## Lyric Synchronization
-
-The overlay selects previous, current, and next lyric lines from parsed LRC data using the last reported Spotify playback position plus local stopwatch elapsed time while playback is active. A user synchronization offset setting is applied before line selection. Line selection uses binary search over ordered timestamps.
-
-## Overlay Controls And Shortcuts
-
-- `Ctrl+Alt+L`: show or hide the overlay.
-- `Ctrl+Alt+K`: enable or disable click-through mode.
-- `Ctrl+Alt+Up`: increase lyric synchronization offset.
-- `Ctrl+Alt+Down`: decrease lyric synchronization offset.
-
-Click-through mode lets mouse input pass to windows underneath the overlay. Use `Ctrl+Alt+K` to disable it again.
-
-The overlay can also be dragged by its background, resized from the bottom-right handle, hidden with its `X` button, and hidden with `Esc` when focused. The overlay header includes album artwork, song title, artist, previous-track, play/pause, and next-track buttons when Spotify exposes those controls through Windows media sessions.
-
-## Tray Lifecycle
-
-Closing the main control window hides it to the Windows notification area. Use the tray menu to show or hide lyrics, reopen the control window, pause or resume overlay updates, open settings, or exit the app. The explicit Exit action shuts down the overlay, media subscriptions, hotkeys, lyric services, settings persistence, and tray resources.
-
-## Accessibility And Input
-
-The control window uses labeled sliders, tooltips, and automation metadata for key controls. The overlay hide button is keyboard-focusable, and the overlay can be hidden with `Esc` when it has keyboard focus.
-
-## Diagnostics
-
-The control window displays the latest non-sensitive runtime diagnostic message, diagnostic severity, settings file path, and lyrics cache folder. Startup, global shortcut registration, media-session startup, and cache clearing report status through an in-process diagnostics service. Detailed non-fatal failures are written to debug output without requiring a logging package.
+- It cannot block your phone or your browser. It makes sitting down nicer; it does not lock anything.
+- A song counts from 30 seconds on. Shorter ones join the song before.
+- If the PC sleeps during a session, the session waits for you, paused.
+- Lyrics come from [LRCLIB](https://lrclib.net), a free community library. Some songs are missing or slightly off.
+- Exclusive fullscreen games cover every overlay, this one too. Borderless works.
+- The tray menu works with screen readers. The windows are drawn by hand and do not yet.
+- Windows may warn about an unknown publisher, because the app is not code-signed. Compare the checksum on the release page, or build it yourself.
 
 ## Privacy
 
-Playback metadata is read locally from Windows media sessions. Lyrics queries send track metadata to LRCLIB only when lyrics are needed. Settings and cached lyrics are stored locally under the current user's local application-data folder. The app does not require Spotify credentials and does not include analytics.
+Sessions never leave your PC. To find lyrics, the title, artist, album and length of a song go to LRCLIB. [Details](docs/PRIVACY.md).
 
-## Contributing
+## Build
 
-Use the commands in [Testing](docs/TESTING.md) before committing. Keep changes Windows-compatible, nullable-clean, warning-free, and free of secrets, generated publish output, user settings, and cache data.
+Needs the .NET 10 SDK.
 
-## Spotify Affiliation
+```powershell
+dotnet test TrackRecord.slnx -c Release
+dotnet publish src/TrackRecord -p:PublishProfile=Portable
+```
 
-SpotifyLyricsOverlay is not affiliated with, endorsed by, or sponsored by Spotify AB.
+The app appears in `artifacts/track-record`. [Architecture](docs/ARCHITECTURE.md) explains how the code is organised, [Contributing](CONTRIBUTING.md) how to help.
+
+## License
+
+[MIT](LICENSE). What the app is built with is listed in [third-party notices](THIRD-PARTY-NOTICES.md).
+
+## Legal
+
+Independent, unofficial project. Not affiliated with, endorsed by or sponsored by Spotify AB. Spotify is a trademark of Spotify AB. Lyrics and cover art belong to their respective owners. Track Record reads what Windows itself reports about the playing song; it does not use the Spotify API and does not change the Spotify app.
+
+If you own rights to something shown through this project and want to reach us, open an issue.
